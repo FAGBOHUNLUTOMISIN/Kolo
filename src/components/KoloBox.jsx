@@ -101,8 +101,8 @@ export default function KoloBox({ state = 'idle', compact = false }) {
     camera.position.set(3.05, 2.25, 5.05);
     camera.lookAt(0, 0.02, 0);
 
-    scene.add(new THREE.HemisphereLight(0xffe9cc, 0x593321, 2.15));
-    const key = new THREE.DirectionalLight(0xffe2bd, 3.4);
+    scene.add(new THREE.HemisphereLight(0xd7ead8, 0x17231d, 2.05));
+    const key = new THREE.DirectionalLight(0xe3f1d9, 3.1);
     key.position.set(-3.5, 5, 4);
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
@@ -111,10 +111,10 @@ export default function KoloBox({ state = 'idle', compact = false }) {
     key.shadow.camera.top = 4;
     key.shadow.camera.bottom = -4;
     scene.add(key);
-    const rim = new THREE.PointLight(0xf2a56b, 35, 8);
+    const rim = new THREE.PointLight(0x9edb78, 28, 8);
     rim.position.set(3, 1.8, -2.5);
     scene.add(rim);
-    const fill = new THREE.PointLight(0xffdca8, 16, 7);
+    const fill = new THREE.PointLight(0xc8d8a0, 13, 7);
     fill.position.set(-3, -1, 3);
     scene.add(fill);
 
@@ -197,7 +197,7 @@ export default function KoloBox({ state = 'idle', compact = false }) {
 
     const floor = new THREE.Mesh(
       new THREE.CircleGeometry(1.55, 64),
-      new THREE.MeshBasicMaterial({ color: 0x8d6547, transparent: true, opacity: 0.12 })
+      new THREE.MeshBasicMaterial({ color: 0x254637, transparent: true, opacity: 0.12 })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -1.04;
