@@ -4,7 +4,7 @@
 body{
   margin:0;min-width:320px;
   background-color:#07110d;
-  background-image:linear-gradient(rgba(4,11,7,.36),rgba(4,11,7,.36)),url('/images/kolo-cultural-pattern.svg');
+  background-image:linear-gradient(rgba(4,11,7,.36),rgba(4,11,7,.36)),url('/images/kolo-primary-cultural-background.svg');
   background-size:cover,720px 500px;
   background-position:center,center top;
   background-repeat:repeat;
@@ -489,3 +489,12 @@ button:focus-visible,input:focus-visible{outline:2px solid #b5e66b;outline-offse
 .theme-light .brand{color:#f2eee5}
 .theme-light .welcome-row h1,.theme-light .section-head h2{color:#f2eee5;text-shadow:0 2px 18px #0008}
 .theme-light .footer{color:#d0d8cf}
+
+/* Secondary textile reference: restrained woven geometry inside the hero stage */
+.hero-art{isolation:isolate;overflow:hidden}
+.hero-art:before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(5,15,9,.48),rgba(5,15,9,.48)),url('/images/kolo-cultural-pattern.svg');
+  background-size:cover;background-position:center;opacity:.28;mix-blend-mode:soft-light;
+}
+.hero-art>*{position:relative;z-index:1}
