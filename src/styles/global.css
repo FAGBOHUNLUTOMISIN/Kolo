@@ -506,17 +506,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #b5e66b;outline-offse
 .hero-art>*{position:relative;z-index:1}
 
 
-/* Final theme polish: make the cultural canvas visible and give light mode its own identity. */
-html,body,#root{min-height:100%;background-color:#07110d}
-body{
-  background-image:
-    linear-gradient(rgba(3,10,6,.12),rgba(3,10,6,.12)),
-    url('/images/kolo-primary-cultural-background.svg') !important;
-  background-size:cover,640px 520px !important;
-  background-position:center,center top !important;
-  background-repeat:repeat !important;
-  background-attachment:fixed !important;
-}
+/* Light-mode polish only. The existing shared cultural background rules above are intentionally preserved. */
 .app-shell.theme-light{
   color-scheme:light;
   --ink:#202a24;
