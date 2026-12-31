@@ -98,7 +98,7 @@ export default function KoloBox({ state = 'idle', compact = false }) {
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-    camera.position.set(3.4, 2.45, 5.7);
+    camera.position.set(3.05, 2.25, 5.05);
     camera.lookAt(0, 0.02, 0);
 
     scene.add(new THREE.HemisphereLight(0xffe9cc, 0x593321, 2.15));
@@ -122,8 +122,8 @@ export default function KoloBox({ state = 'idle', compact = false }) {
     scene.add(group);
 
     const clay = new THREE.MeshStandardMaterial({
-      color: 0x98462f,
-      roughness: 0.72,
+      color: 0x24513f,
+      roughness: 0.58,
       metalness: 0.02,
       bumpScale: 0.035
     });
@@ -132,8 +132,8 @@ export default function KoloBox({ state = 'idle', compact = false }) {
       bevelEnabled: true,
       bevelSegments: 5,
       steps: 1,
-      bevelSize: 0.105,
-      bevelThickness: 0.12,
+      bevelSize: 0.15,
+      bevelThickness: 0.15,
       curveSegments: 12
     });
     bodyGeometry.translate(0, 0, -0.525);
@@ -141,10 +141,11 @@ export default function KoloBox({ state = 'idle', compact = false }) {
     body.castShadow = true;
     body.receiveShadow = true;
     group.add(body);
+    group.scale.setScalar(1.12);
 
     const lid = new THREE.Mesh(
       new THREE.BoxGeometry(2.22, 0.13, 1.12),
-      new THREE.MeshStandardMaterial({ color: 0xb56843, roughness: 0.48, metalness: 0.08 })
+      new THREE.MeshStandardMaterial({ color: 0x376a4e, roughness: 0.42, metalness: 0.12 })
     );
     lid.position.set(0, 0.91, 0);
     lid.castShadow = true;
