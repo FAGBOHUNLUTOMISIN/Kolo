@@ -23,7 +23,6 @@ export default function App() {
   const [voiceText, setVoiceText] = useState('');
   const t = translations[language || 'en'];
   const activeKolos = kolos.filter(k => k.status === 'active');
-  const totalSaved = activeKolos.reduce((sum, k) => sum + k.saved, 0);
   const current = selected || activeKolos[0];
   const pct = k => Math.min(100, Math.round(k.saved / Math.max(k.target, 1) * 100));
   const notify = message => { setToast(message); window.setTimeout(() => setToast(''), 3200); };
@@ -78,8 +77,8 @@ export default function App() {
       <div className="hero-copy">
         <p className="eyebrow">YOUR SAVING SPACE</p>
         <h2>{t.yourKolos}<span className="accent-period">.</span></h2>
-        <p className="muted">{t.totalSaved}</p>
-        <div className="total-amount">{money(totalSaved)}</div>
+        <p className="muted">{current ? `Saved in ${current.name}` : "Create a Kolo to begin saving"}</p>
+        <div className="total-amount">{money(current?.saved ?? 0)}</div>
         <div className="hero-actions">
           <button className="primary-button" onClick={() => openDrop(current)} disabled={!current}><ArrowDownToLine size={17}/>{t.drop}</button>
           <button className="secondary-button" onClick={startCreate}><Plus size={17}/>{t.create}</button>
