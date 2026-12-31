@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { ArrowDownToLine, ArrowUpRight, Plus, Mic, Home, Users, Gift, UserRound, ChevronRight, X, Sparkles, WalletCards, Check, Volume2 } from 'lucide-react';
 import { useKolo } from './context/KoloContext';
 import { languages, translations } from './translations/translations';
@@ -21,9 +21,13 @@ export default function App() {
   const [tab, setTab] = useState('home');
   const [boxState, setBoxState] = useState('idle');
   const [voiceText, setVoiceText] = useState('');
+  const [voiceState, setVoiceState] = useState('idle');
+  const [busy, setBusy] = useState(false);
+  const [breakResult, setBreakResult] = useState(null);
+  const [theme, setTheme] = useState('dark');
   const t = translations[language || 'en'];
   const activeKolos = kolos.filter(k => k.status === 'active');
-  const current = selected || activeKolos[0];
+  const current = selected ? (kolos.find(k => k.id === selected.id) || activeKolos[0]) : activeKolos[0];
   const pct = k => Math.min(100, Math.round(k.saved / Math.max(k.target, 1) * 100));
   const notify = message => { setToast(message); window.setTimeout(() => setToast(''), 3200); };
 
@@ -36,34 +40,54 @@ export default function App() {
   };
   const openDrop = k => { setSelected(k); setAmount('5000'); setModal('drop'); };
   const simulate = async () => {
-    if (!current) return;
-    await deposit(current.id, amount);
-    setModal(''); setBoxState('deposit');
-    notify(t.deposited);
-    window.setTimeout(() => setBoxState('idle'), 1200);
+    if (!current || busy) return;
+    const value = Number(amount);
+    if (!Number.isFinite(value) || value <= 0) { notify('Enter an amount greater than zero.'); return; }
+    setBusy(true);
+    try {
+      await deposit(current.id, value);
+      setModal('');
+      setBoxState('deposit');
+      notify(`${money(value)} added to ${current.name}.`);
+      window.setTimeout(() => setBoxState('idle'), 1500);
+    } catch (error) { notify(error.message || 'The demo deposit could not be saved.'); }
+    finally { setBusy(false); }
   };
   const doBreak = async () => {
-    if (!current) return;
-    await breakKolo(current.id);
-    setModal(''); setSelected(null); setBoxState('break');
-    notify(t.broken);
-    window.setTimeout(() => setBoxState('idle'), 1600);
+    if (!current || busy) return;
+    const result = { name: current.name, amount: current.saved };
+    setBusy(true);
+    try {
+      await breakKolo(current.id);
+      setBreakResult(result);
+      setModal('broken');
+      setSelected(null);
+      setBoxState('break');
+    } catch (error) { notify(error.message || 'This Kolo could not be closed.'); }
+    finally { setBusy(false); }
   };
   const startVoice = () => {
+    if (voiceState === 'listening') return;
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { notify('Voice recognition is not supported in this browser.'); return; }
-    const rec = new SR(); rec.lang = ({ en:'en-NG', pcm:'en-NG', yo:'yo-NG', ha:'ha-NG', ig:'ig-NG' })[language] || 'en-NG';
-    rec.onresult = e => { const phrase = e.results[0][0].transcript; setVoiceText(phrase); notify(`Heard: “${phrase}”`); };
-    rec.onerror = () => notify('Could not hear that. Please try again.');
-    rec.start();
+    if (!SR) { setVoiceState('unsupported'); notify('Voice recognition is not supported in this browser.'); return; }
+    const rec = new SR();
+    rec.lang = ({ en:'en-NG', pcm:'en-NG', yo:'yo-NG', ha:'ha-NG', ig:'ig-NG' })[language] || 'en-NG';
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    setVoiceText('');
+    setVoiceState('listening');
+    rec.onresult = e => { const phrase = Array.from(e.results).map(result => result[0].transcript).join(''); setVoiceText(phrase); };
+    rec.onerror = () => { setVoiceState('error'); notify('I could not catch that. Check microphone permission and try again.'); };
+    rec.onend = () => setVoiceState(state => state === 'listening' ? 'heard' : state);
+    try { rec.start(); } catch { setVoiceState('error'); notify('Voice input could not start. Please try again.'); }
   };
   if (!ready) return <div className="loading-screen"><KoloBox/><span>Preparing your Kolo…</span></div>;
 
-  return <main className="app-shell">
+  return <main className={`app-shell theme-${theme}`}>
     <header className="topbar">
       <a className="brand" href="#" onClick={e => e.preventDefault()}><span className="brand-mark">K</span><span>kolo<span className="brand-dot">.</span></span></a>
       <div className="top-actions">
-        <button className="language-pill" onClick={() => setShowLanguage(true)}>{languages.find(l => l.id === language)?.native || 'English'} <ChevronRight size={14}/></button>
+        <button className="theme-toggle" onClick={() => setTheme(value => value === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>{theme === 'dark' ? '☼' : '◐'}</button><button className="language-pill" onClick={() => setShowLanguage(true)}>{languages.find(l => l.id === language)?.native || 'English'} <ChevronRight size={14}/></button>
         <span className="avatar">T</span>
       </div>
     </header>
@@ -85,7 +109,7 @@ export default function App() {
         </div>
         <div className="tiny-note"><span className="tiny-lock">✳</span> No spending wallet. Every Kolo has its own purpose.</div>
       </div>
-      <div className="hero-art">
+      <div className="hero-art"><div className="cultural-backdrop" aria-hidden="true"/>
         <div className="art-label"><span>01 / SAVE WITH PURPOSE</span><span>MADE OF HOME</span></div>
         <KoloBox state={boxState}/>
         <div className="art-caption"><span className="caption-line"/> Your money, held with intention.</div>
@@ -107,7 +131,7 @@ export default function App() {
         <div className="section-head compact-head"><div><p className="eyebrow">YOUR JOURNEY</p><h2>{t.activity}</h2></div><span className="activity-count">{activity.length} updates</span></div>
         {activity.length ? activity.slice(0, 4).map(a => <div className="activity-row" key={a.id}><span className="activity-icon">{a.type === 'deposit' ? <ArrowDownToLine size={16}/> : <Check size={16}/>}</span><div className="activity-detail"><strong>{a.type === 'deposit' ? 'Money dropped in' : 'Kolo closed'}</strong><span>{a.label} · {new Date(a.createdAt).toLocaleDateString()}</span></div><b>{money(a.amount)}</b></div>) : <p className="muted">{t.noActivity}</p>}
       </div>
-      <aside className="voice-panel"><div className="voice-orbit"><Mic size={24}/></div><p className="eyebrow">SPEAK YOUR WAY</p><h2>{t.voice}</h2><p>{t.voiceHint}</p><button className="voice-button" onClick={startVoice}><Mic size={16}/> Start speaking</button>{voiceText && <div className="heard-text">“{voiceText}”</div>}</aside>
+      <aside className="voice-panel"><div className="voice-orbit"><Mic size={24}/></div><p className="eyebrow">SPEAK YOUR WAY</p><h2>{t.voice}</h2><p>{t.voiceHint}</p><button className={`voice-button voice-${voiceState}`} onClick={startVoice} disabled={voiceState === 'listening'}><Mic size={16}/>{voiceState === 'listening' ? 'Listening…' : voiceState === 'heard' ? 'Speak again' : 'Start speaking'}</button><div className={`voice-feedback ${voiceState}`} aria-live="polite">{voiceState === 'listening' ? 'I’m listening. Say what you want to do.' : voiceText ? `I heard: “${voiceText}”` : 'Try: “I want to save for school fees.”'}</div></aside>
     </section>
 
     <section className="coming-grid">
@@ -123,9 +147,11 @@ export default function App() {
 
     {modal === 'create' && <Modal title={t.newTitle} onClose={() => setModal('')}><p className="muted modal-sub">{t.newSub}</p><form onSubmit={saveKolo} className="form-stack"><label>{t.name}<input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. My first rent" required/></label><label>Choose a purpose<div className="choice-grid">{suggestions.map(s => <button type="button" className={category === s ? 'selected' : ''} onClick={() => {setCategory(s);if(!name) setName(s);}} key={s}>{s}</button>)}</div></label><label>{t.goal}<div className="money-input"><span>₦</span><input type="number" min="1" value={target} onChange={e => setTarget(e.target.value)} required/></div></label><button className="primary-button full-button" type="submit">{t.createNow}<ArrowUpRight size={17}/></button></form></Modal>}
 
-    {modal === 'drop' && current && <Modal title={t.dropTitle} onClose={() => setModal('')}><p className="muted modal-sub">Destination: <strong>{current.name}</strong></p><div className="account-card"><div className="account-card-top"><span>{t.mockAccount}</span><span className="mock-stamp">DEMO ONLY</span></div><strong className="account-number">012 345 6789</strong><div className="account-meta"><span>{t.accountName}</span><b>{t.bank}</b></div></div><p className="account-warning"><Sparkles size={15}/>{t.accountNote}</p><label className="amount-label">{t.amount}<div className="money-input"><span>₦</span><input type="number" min="1" value={amount} onChange={e => setAmount(e.target.value)}/></div></label><button className="primary-button full-button" onClick={simulate}><ArrowDownToLine size={17}/>{t.simulate}</button></Modal>}
+    {modal === 'drop' && current && <Modal title={t.dropTitle} onClose={() => setModal('')}><p className="muted modal-sub">Destination: <strong>{current.name}</strong></p><div className="account-card"><div className="account-card-top"><span>{t.mockAccount}</span><span className="mock-stamp">DEMO ONLY</span></div><strong className="account-number">012 345 6789</strong><div className="account-meta"><span>{t.accountName}</span><b>{t.bank}</b></div></div><p className="account-warning"><Sparkles size={15}/>{t.accountNote}</p><label className="amount-label">{t.amount}<div className="money-input"><span>₦</span><input type="number" min="1" value={amount} onChange={e => setAmount(e.target.value)}/></div></label><button className="primary-button full-button" onClick={simulate} disabled={busy}><ArrowDownToLine size={17}/>{busy ? 'Saving…' : t.simulate}</button></Modal>}
 
-    {modal === 'break' && current && <Modal title={t.breakTitle} onClose={() => setModal('')}><div className="break-preview"><KoloBox compact state="break"/><p>{money(current.saved)} currently saved in <strong>{current.name}</strong></p></div><p className="muted modal-sub">{t.breakNote}</p><button className="danger-button full-button" onClick={doBreak}>{t.confirmBreak}</button><button className="plain-button full-button" onClick={() => setModal('')}>{t.cancel}</button></Modal>}
+    {modal === 'break' && current && <Modal title={t.breakTitle} onClose={() => setModal('')}><div className="break-preview"><KoloBox compact state="break"/><p>{money(current.saved)} currently saved in <strong>{current.name}</strong></p></div><p className="muted modal-sub">{t.breakNote}</p><button className="danger-button full-button" onClick={doBreak} disabled={busy}>{busy ? 'Opening…' : t.confirmBreak}</button><button className="plain-button full-button" onClick={() => setModal('')}>{t.cancel}</button></Modal>}
+
+    {modal === 'broken' && breakResult && <div className="modal-backdrop celebration-backdrop"><section className="modal break-success" role="dialog" aria-modal="true" aria-labelledby="break-success-title"><div className="celebration-burst" aria-hidden="true">✦　✧　✦</div><div className="success-emblem"><Check size={34}/></div><p className="eyebrow">A KOLO CHAPTER COMPLETE</p><h2 id="break-success-title">You did it. 🎉</h2><p className="muted">You’ve opened <strong>{breakResult.name}</strong>.</p><div className="released-amount">{money(breakResult.amount)}</div><p className="break-demo-note">In this prototype, the Kolo is marked as opened. No real money has moved.</p><button className="primary-button full-button" onClick={() => {setModal('');setBreakResult(null);setBoxState('idle');}}>Back to my Kolos <ChevronRight size={17}/></button></section></div>}
 
     {toast && <div className="toast"><span className="toast-check"><Check size={15}/></span>{toast}<button onClick={() => setToast('')}><X size={15}/></button></div>}
     <footer className="footer"><span>kolo<span className="brand-dot">.</span></span><span>Made with care, rooted in culture.</span><span>Prototype 0.1</span></footer>
