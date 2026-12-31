@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="520" viewBox="0 0 720 520">
+<defs><pattern id="weave" width="240" height="180" patternUnits="userSpaceOnUse">
+<rect width="240" height="180" fill="#07130d"/>
+<g fill="none" stroke="#c6b78d" stroke-width="3" opacity=".84">
+<path d="M-10 18H75L120 90 75 162H-10M250 18H165L120 90 165 162H250"/>
+<path d="M75 18H165L120 90Z M75 162H165L120 90Z"/>
+<path d="M84 30H156L120 82ZM84 150H156L120 98Z"/>
+<path d="M88 30l32 60 32-60M88 150l32-60 32 60"/>
+<path d="M0 78h22l12 12-12 12H0M240 78h-22l-12 12 12 12h22"/>
+</g><g fill="#c6b78d"><circle cx="120" cy="90" r="4"/><circle cx="120" cy="8" r="2.5"/><circle cx="120" cy="172" r="2.5"/></g>
+<g stroke="#1b5a3b" stroke-width="5" fill="none" opacity=".65"><path d="M0 0l50 50M240 0l-50 50M0 180l50-50M240 180l-50-50"/></g>
+</pattern></defs><rect width="720" height="520" fill="url(#weave)"/></svg>
