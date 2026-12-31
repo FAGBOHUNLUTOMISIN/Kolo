@@ -44,13 +44,23 @@ function makeFrontTexture() {
     ctx.restore();
   }
 
+  // A layered diamond medallion gives the front a recognisable textile-inspired signature.
+  [112, 96, 80].forEach((radius, index) => {
+    ctx.save();
+    ctx.translate(256, 235);
+    ctx.rotate(Math.PI / 4);
+    ctx.strokeStyle = index === 0 ? 'rgba(246,205,139,.22)' : 'rgba(246,205,139,.55)';
+    ctx.lineWidth = index === 0 ? 2 : 3;
+    ctx.strokeRect(-radius / 2, -radius / 2, radius, radius);
+    ctx.restore();
+  });
   ctx.beginPath();
-  ctx.arc(256, 235, 76, 0, Math.PI * 2);
+  ctx.arc(256, 235, 68, 0, Math.PI * 2);
   ctx.strokeStyle = 'rgba(246,205,139,.9)';
-  ctx.lineWidth = 4;
+  ctx.lineWidth = 3;
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(256, 235, 86, 0, Math.PI * 2);
+  ctx.arc(256, 235, 76, 0, Math.PI * 2);
   ctx.strokeStyle = 'rgba(246,205,139,.25)';
   ctx.lineWidth = 2;
   ctx.stroke();
@@ -141,25 +151,38 @@ export default function KoloBox({ state = 'idle', compact = false }) {
     body.castShadow = true;
     body.receiveShadow = true;
     group.add(body);
-    group.scale.setScalar(1.12);
+
+    // A slim warm-metal seam and four feet make the object read as a crafted vessel.
+    const trimMaterial = new THREE.MeshStandardMaterial({ color: 0x9d875d, metalness: 0.62, roughness: 0.38 });
+    const lowerSeam = new THREE.Mesh(new THREE.BoxGeometry(2.02, 0.035, 0.045), trimMaterial);
+    lowerSeam.position.set(0, -0.72, 0.55);
+    group.add(lowerSeam);
+    const footGeometry = new THREE.BoxGeometry(0.32, 0.12, 0.34);
+    [[-0.78,-0.87,-0.32],[0.78,-0.87,-0.32],[-0.78,-0.87,0.32],[0.78,-0.87,0.32]].forEach(([x,y,z]) => {
+      const foot = new THREE.Mesh(footGeometry, clay);
+      foot.position.set(x,y,z);
+      foot.castShadow = true;
+      group.add(foot);
+    });
+    group.scale.setScalar(1.18);
 
     const lid = new THREE.Mesh(
-      new THREE.BoxGeometry(2.22, 0.13, 1.12),
+      new THREE.BoxGeometry(2.34, 0.16, 1.2),
       new THREE.MeshStandardMaterial({ color: 0x376a4e, roughness: 0.42, metalness: 0.12 })
     );
-    lid.position.set(0, 0.91, 0);
+    lid.position.set(0, 0.93, 0);
     lid.castShadow = true;
     group.add(lid);
 
     const brass = new THREE.MeshStandardMaterial({ color: 0xc69a50, metalness: 0.72, roughness: 0.28 });
     const slotFrame = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.045, 0.2), brass);
-    slotFrame.position.set(0, 0.99, 0.04);
+    slotFrame.position.set(0, 1.025, 0.04);
     group.add(slotFrame);
     const slot = new THREE.Mesh(
       new THREE.BoxGeometry(0.57, 0.025, 0.12),
       new THREE.MeshStandardMaterial({ color: 0x251812, roughness: 0.42 })
     );
-    slot.position.set(0, 1.016, 0.045);
+    slot.position.set(0, 1.051, 0.045);
     group.add(slot);
 
     const faceTexture = makeFrontTexture();
