@@ -89,7 +89,11 @@ export default function App() {
       return;
     }
 
-    const amountMatch = command.match(/(?:add|deposit|drop|put) (?:₦|naira )?([\d,]+) (?:naira )?(?:into|in|to) (?:my )?(.+)/);
+    // Accept conversational deposit phrasing, not only imperative commands.
+    // Examples: "add 5000 to Rent", "I'm adding 5,000 naira to Rent",
+    // "I want to put 5000 into Rent", and "please deposit 5000 in Rent".
+    const amountMatch = command.match(/^(?:(?:please|can you|could you) )?(?:(?:i am|i'm|im) )?(?:adding|add|putting|put|depositing|deposit|saving|save|dropping|drop) (?:₦ )?([\d,]+)(?: naira)? (?:into|in|to) (?:my )?(.+)$/) ||
+      command.match(/^(?:i want to|i'd like to|id like to) (?:add|put|deposit|save) (?:₦ )?([\d,]+)(?: naira)? (?:into|in|to) (?:my )?(.+)$/);
     if (amountMatch) {
       const value = Number(amountMatch[1].replace(/,/g, ''));
       const requestedName = amountMatch[2].trim();
