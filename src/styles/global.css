@@ -504,3 +504,103 @@ button:focus-visible,input:focus-visible{outline:2px solid #b5e66b;outline-offse
   background-size:cover;background-position:center;opacity:.28;mix-blend-mode:soft-light;
 }
 .hero-art>*{position:relative;z-index:1}
+
+
+/* Final theme polish: make the cultural canvas visible and give light mode its own identity. */
+html,body,#root{min-height:100%;background-color:#07110d}
+body{
+  background-image:
+    linear-gradient(rgba(3,10,6,.12),rgba(3,10,6,.12)),
+    url('/images/kolo-primary-cultural-background.svg') !important;
+  background-size:cover,640px 520px !important;
+  background-position:center,center top !important;
+  background-repeat:repeat !important;
+  background-attachment:fixed !important;
+}
+.app-shell.theme-light{
+  color-scheme:light;
+  --ink:#202a24;
+  --muted:#68766d;
+  --paper:#fffdf8;
+  --line:#dce5dc;
+  color:#202a24;
+  background:transparent;
+}
+.theme-light .topbar{border-bottom-color:#cbd8cd}
+.theme-light .brand,.theme-light .welcome-row h1,.theme-light .hero-copy h2,
+.theme-light .section-head h2,.theme-light .saving-card h3,.theme-light .modal h2,
+.theme-light .footer span:first-child{color:#1b2b21}
+.theme-light .brand-dot,.theme-light .accent-period,.theme-light .section-head h2 em,
+.theme-light .text-button{color:#26734b}
+.theme-light .brand-mark{background:linear-gradient(145deg,#2e8b59,#145b3b);color:#fff}
+.theme-light .language-pill{background:rgba(255,255,255,.88);border-color:#cbd8cd;color:#263b2e}
+.theme-light .avatar{background:#d9e9d8;color:#245338}
+.theme-light .eyebrow{color:#397a52}
+.theme-light .muted{color:#63756a}
+.theme-light .demo-tag{background:rgba(250,255,250,.9);border-color:#cbd8cd;color:#496553}
+.theme-light .hero-grid{
+  background:linear-gradient(135deg,rgba(247,252,246,.97),rgba(225,240,226,.96));
+  border-color:#c7d9c9;box-shadow:0 22px 65px rgba(6,30,16,.14),inset 0 1px #fff;
+}
+.theme-light .hero-copy h2,.theme-light .total-amount{color:#1b3023}
+.theme-light .hero-art{
+  background:
+    radial-gradient(ellipse at 52% 53%,rgba(104,166,112,.22),transparent 44%),
+    linear-gradient(145deg,#dcebdd,#c7dfcd);
+  border-left-color:#c0d4c3;
+}
+.theme-light .art-label,.theme-light .art-caption,.theme-light .kolo-three-caption{color:#456c50}
+.theme-light .caption-line{background:#397a52}
+.theme-light .primary-button{background:#26734b;color:#fff;box-shadow:0 7px 20px rgba(38,115,75,.2)}
+.theme-light .secondary-button{background:#fff;border-color:#c7d8c9;color:#28543a}
+.theme-light .tiny-note{color:#63766a}
+.theme-light .saving-card,.theme-light .activity-panel{
+  background:rgba(250,255,250,.96);border-color:#d4e1d5;box-shadow:0 12px 30px rgba(13,47,24,.08)
+}
+.theme-light .saving-card:hover{background:#fff;border-color:#a9c8ae}
+.theme-light .category-icon,.theme-light .activity-icon{background:#e4f0e5;color:#26734b}
+.theme-light .card-status{color:#397a52}
+.theme-light .card-numbers strong,.theme-light .activity-detail strong,.theme-light .activity-row>b{color:#24392b}
+.theme-light .card-progress{background:#e1eae1}
+.theme-light .card-progress span{background:linear-gradient(90deg,#26734b,#8cbd76)}
+.theme-light .card-actions{border-color:#e2ebe2}
+.theme-light .card-actions button{color:#26734b}
+.theme-light .card-actions .more-button{color:#68766d}
+.theme-light .voice-panel{background:linear-gradient(145deg,#e2f0e3,#cfe5d2);border-color:#bfd7c2;color:#203b29}
+.theme-light .voice-panel h2{color:#203b29}
+.theme-light .voice-panel p:not(.eyebrow){color:#526b58}
+.theme-light .voice-panel .eyebrow{color:#26734b}
+.theme-light .voice-orbit{background:linear-gradient(145deg,#26734b,#145b3b);color:white}
+.theme-light .voice-button{background:#26734b;border-color:#26734b;color:#fff}
+.theme-light .heard-text,.theme-light .voice-feedback{color:#315c3e}
+.theme-light .coming-card{border-color:#d2e1d3}
+.theme-light .ajo-card{background:linear-gradient(135deg,#e2f0e3,#d0e6d3)}
+.theme-light .spray-card{background:linear-gradient(135deg,#e7eee1,#d8e6d1)}
+.theme-light .coming-card h2{color:#203b29}
+.theme-light .coming-card>p:not(.eyebrow){color:#5e7462}
+.theme-light .coming-soon{color:#26734b}
+.theme-light .bottom-nav{background:rgba(250,255,250,.96);border-color:#d2e1d3}
+.theme-light .bottom-nav button{color:#738579}
+.theme-light .bottom-nav button.active{color:#26734b}
+.theme-light .footer{border-color:#d2e1d3;color:#718075}
+.theme-light .modal{background:#fbfffb;border-color:#d1dfd2;color:#203429}
+.theme-light .modal h2{color:#203429}
+.theme-light .modal-close,.theme-light .icon-button{background:#e8f1e8;color:#31573c}
+.theme-light .form-stack label,.theme-light .amount-label{color:#395442}
+.theme-light .form-stack input,.theme-light .money-input{background:#fff;border-color:#cadbcd;color:#203429}
+.theme-light .choice-grid button{background:#f5faf5;border-color:#d0dfd1;color:#3b5943}
+.theme-light .choice-grid button.selected{background:#e2f0e3;border-color:#398456;color:#24643e}
+.theme-light .money-input span{color:#26734b}
+.theme-light .account-card{background:#e5f0e5;border-color:#c6d9c7}
+.theme-light .account-number,.theme-light .account-meta b{color:#24412d}
+.theme-light .account-card-top,.theme-light .account-meta,.theme-light .account-warning{color:#5e7563}
+.theme-light .language-options button{background:#f7fbf7;border-color:#d1dfd2;color:#294332}
+.theme-light .language-options button.chosen{background:#e4f1e5;border-color:#398456}
+.theme-light .toast{background:#183a27;color:#f3fff4;border-color:#2e6845}
+.theme-light .toast-check{background:#70a96e}
+.theme-light .empty-state{background:rgba(250,255,250,.94);border-color:#a9c8ae;color:#24392b}
+.theme-light .empty-state p{color:#63766a}
+.theme-light .danger-button{background:#9b4139;color:#fff}
+@media(max-width:760px){
+  .theme-light .hero-art{border-top-color:#c0d4c3;border-left:0}
+}
