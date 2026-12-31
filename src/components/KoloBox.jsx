@@ -104,7 +104,7 @@ export default function KoloBox({ state = 'idle', compact = false }) {
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.setClearColor(0x000000, 0);
     host.appendChild(renderer.domElement);
-    renderer.domElement.setAttribute('aria-label', 'Animated three-dimensional terracotta Kolo savings box');
+    renderer.domElement.setAttribute('aria-label', 'Animated three-dimensional jade Kolo savings box');
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
