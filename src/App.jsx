@@ -24,6 +24,7 @@ export default function App() {
   const [voiceState, setVoiceState] = useState('idle');
   const [busy, setBusy] = useState(false);
   const [breakResult, setBreakResult] = useState(null);
+  const [pendingVoiceAmount, setPendingVoiceAmount] = useState(null);
   const [theme, setTheme] = useState('dark');
   const t = translations[language || 'en'];
   const activeKolos = kolos.filter(k => k.status === 'active');
@@ -67,58 +68,89 @@ export default function App() {
     finally { setBusy(false); }
   };
   const executeVoiceCommand = phrase => {
-    const command = phrase.toLowerCase().replace(/[.,!?]/g, ' ').replace(/\s+/g, ' ').trim();
+    const raw = String(phrase || '').trim();
+    const command = raw.toLowerCase()
+      .replace(/[₦]/g, ' naira ')
+      .replace(/[.,!?]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
     if (!command) { notify('I did not catch a clear request. Please try again.'); return; }
 
-    if (/^(show|check|what is|how much|tell me).*(saving|balance|saved|kolo)/.test(command) || /my savings/.test(command)) {
+    // Recognise the user's intention rather than requiring one exact sentence.
+    const hasAny = words => words.some(word => command.includes(word));
+    const isSavingsQuery = hasAny(['my savings', 'how much have i saved', 'show savings', 'check savings', 'total savings', 'my kolos', 'how much is in']);
+    if (isSavingsQuery) {
       const total = activeKolos.reduce((sum, k) => sum + Number(k.saved || 0), 0);
       notify(`You have ${activeKolos.length} active Kolos with ${money(total)} saved in total.`);
       return;
     }
 
-    const createMatch = command.match(/(?:create|make|start|open) (?:a )?(?:new )?kolo(?: for| to save for)? (.+)/) ||
-      command.match(/(?:i want to save|save) for (.+)/);
-    if (createMatch) {
-      const purpose = createMatch[1].replace(/\b(?:please|now|today)\b/g, '').trim();
-      if (!purpose) { startCreate(); return; }
-      setName(purpose.charAt(0).toUpperCase() + purpose.slice(1));
-      setCategory(suggestions.find(item => purpose.toLowerCase().includes(item.toLowerCase())) || 'Rent');
-      setTarget('100000');
-      setModal('create');
-      notify(`I've prepared a Kolo for ${purpose}. Check the details and create it.`);
-      return;
-    }
-
-    // Accept conversational deposit phrasing, not only imperative commands.
-    // Examples: "add 5000 to Rent", "I'm adding 5,000 naira to Rent",
-    // "I want to put 5000 into Rent", and "please deposit 5000 in Rent".
-    const amountMatch = command.match(/^(?:(?:please|can you|could you) )?(?:(?:i am|i'm|im) )?(?:adding|add|putting|put|depositing|deposit|saving|save|dropping|drop) (?:₦ )?([\d,]+)(?: naira)? (?:into|in|to) (?:my )?(.+)$/) ||
-      command.match(/^(?:i want to|i'd like to|id like to) (?:add|put|deposit|save) (?:₦ )?([\d,]+)(?: naira)? (?:into|in|to) (?:my )?(.+)$/);
-    if (amountMatch) {
-      const value = Number(amountMatch[1].replace(/,/g, ''));
-      const requestedName = amountMatch[2].trim();
-      const destination = activeKolos.find(k => k.name.toLowerCase().includes(requestedName) || requestedName.includes(k.name.toLowerCase()));
-      if (!destination) { notify(`I couldn't find an active Kolo called ${requestedName}. Create it first or say its exact name.`); return; }
-      if (!Number.isFinite(value) || value <= 0) { notify('Please say a valid amount.'); return; }
-      setSelected(destination);
-      setAmount(String(value));
-      setModal('drop');
-      notify(`I've prepared a ${money(value)} deposit for ${destination.name}. Confirm it on screen.`);
-      return;
-    }
-
-    const breakMatch = command.match(/(?:break|open|close) (?:my )?(?:kolo )?(.+)/);
-    if (breakMatch) {
-      const requestedName = breakMatch[1].trim();
-      const destination = activeKolos.find(k => k.name.toLowerCase().includes(requestedName) || requestedName.includes(k.name.toLowerCase()));
-      if (!destination) { notify(`I couldn't find an active Kolo called ${requestedName}.`); return; }
+    const isBreak = hasAny(['break ', 'open my kolo', 'break my kolo', 'open kolo', 'close kolo', 'close my kolo', 'withdraw from']);
+    if (isBreak) {
+      const destination = activeKolos.find(k => command.includes(k.name.toLowerCase()));
+      if (!destination) {
+        notify(activeKolos.length ? 'Which Kolo do you want to open? Say its name, then try again.' : 'You do not have an active Kolo to open yet.');
+        return;
+      }
       setSelected(destination);
       setModal('break');
-      notify(`I've opened the confirmation for ${destination.name}. Nothing will happen until you confirm.`);
+      notify(`I've prepared the confirmation for ${destination.name}. Nothing happens until you confirm on screen.`);
       return;
     }
 
-    notify(`I heard “${phrase}”, but I don't know that command yet. Try creating a Kolo, checking savings, or preparing a deposit.`);
+    const isCreate = hasAny(['create', 'make a kolo', 'start a kolo', 'new kolo', 'save for', 'set up a kolo', 'open a new kolo']);
+    if (isCreate) {
+      const purposeMatch = command.match(/(?:kolo\s+(?:for|to save for)|save\s+for|saving\s+for|new kolo for)\s+(.+)/);
+      const purpose = (purposeMatch?.[1] || '').replace(/\b(?:please|now|today|naira)\b/g, '').trim();
+      if (purpose) {
+        const cleanPurpose = purpose.charAt(0).toUpperCase() + purpose.slice(1);
+        setName(cleanPurpose);
+        setCategory(suggestions.find(item => purpose.includes(item.toLowerCase())) || 'Rent');
+      } else {
+        setName('');
+        setCategory('Rent');
+      }
+      setTarget('100000');
+      setModal('create');
+      notify(purpose ? `I've prepared a Kolo for ${purpose}. Check the details before creating it.` : 'Tell me what you want to save for, or enter a purpose in the form.');
+      return;
+    }
+
+    const isDeposit = hasAny(['add ', 'adding ', 'put ', 'putting ', 'deposit', 'save ', 'saving ', 'drop ', 'dropping ', 'contribute ', 'i want to', 'i am putting', 'i am adding', 'i’m adding', 'i’m putting', 'abeg']);
+    if (isDeposit) {
+      const amountMatch = command.match(/(?:₦\s*)?([\d][\d,]*(?:\.\d+)?)(?:\s*(?:naira|ngn|k))?/);
+      const value = amountMatch ? Number(amountMatch[1].replace(/,/g, '').replace(/k$/, '000')) : null;
+      const destination = activeKolos.find(k => command.includes(k.name.toLowerCase()));
+
+      if (!activeKolos.length) {
+        notify('You do not have an active Kolo yet. Create one first, then I can prepare a deposit.');
+        return;
+      }
+      if (destination && (!value || !Number.isFinite(value) || value <= 0)) {
+        setSelected(destination);
+        setAmount('5000');
+        setModal('drop');
+        notify(`How much would you like to add to ${destination.name}? You can enter the amount on screen.`);
+        return;
+      }
+      if (value && Number.isFinite(value) && value > 0) {
+        if (!destination) {
+          setPendingVoiceAmount(value);
+          setModal('voice-destination');
+          notify(`I heard ${money(value)}. Choose which Kolo to put it into.`);
+          return;
+        }
+        setSelected(destination);
+        setAmount(String(value));
+        setModal('drop');
+        notify(`I've prepared a ${money(value)} deposit for ${destination.name}. Confirm it on screen.`);
+        return;
+      }
+      notify('I can help prepare a deposit. Say an amount and, if you have more than one, the Kolo name.');
+      return;
+    }
+
+    notify(`I heard “${raw}”. I can check your savings, create a Kolo, prepare a deposit, or prepare to open a Kolo.`);
   };
 
   const startVoice = () => {
@@ -207,6 +239,8 @@ export default function App() {
     </nav>
 
     {showLanguage && <div className="modal-backdrop"><section className="modal language-modal"><div className="language-kolo"><KoloBox compact/></div><p className="eyebrow">WELCOME TO KOLO</p><h2>{t.chooseLanguage}</h2><p className="muted">Pick the language that feels like home.</p><div className="language-options">{languages.map(l => <button key={l.id} className={language === l.id ? 'chosen' : ''} onClick={() => chooseLanguage(l.id)}><span>{l.native}</span><small>{l.label}</small>{language === l.id && <Check size={17}/>}</button>)}</div><button className="primary-button full-button" onClick={() => {if(!language) chooseLanguage('en');setShowLanguage(false);}}>{t.continue}<ChevronRight size={17}/></button></section></div>}
+
+    {modal === 'voice-destination' && <Modal title="Choose a Kolo" onClose={() => {setModal('');setPendingVoiceAmount(null);}}><p className="muted modal-sub">Where should I prepare the {money(pendingVoiceAmount || 0)} deposit?</p><div className="choice-grid">{activeKolos.map(k => <button type="button" key={k.id} onClick={() => {setSelected(k);setAmount(String(pendingVoiceAmount || 5000));setPendingVoiceAmount(null);setModal('drop');notify('Deposit prepared. Review and confirm it on screen.');}}>{k.name}</button>)}</div></Modal>}
 
     {modal === 'create' && <Modal title={t.newTitle} onClose={() => setModal('')}><p className="muted modal-sub">{t.newSub}</p><form onSubmit={saveKolo} className="form-stack"><label>{t.name}<input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. My first rent" required/></label><label>Choose a purpose<div className="choice-grid">{suggestions.map(s => <button type="button" className={category === s ? 'selected' : ''} onClick={() => {setCategory(s);if(!name) setName(s);}} key={s}>{s}</button>)}</div></label><label>{t.goal}<div className="money-input"><span>₦</span><input type="number" min="1" value={target} onChange={e => setTarget(e.target.value)} required/></div></label><button className="primary-button full-button" type="submit">{t.createNow}<ArrowUpRight size={17}/></button></form></Modal>}
 
