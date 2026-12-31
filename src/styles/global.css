@@ -356,9 +356,8 @@ button:focus-visible,input:focus-visible{outline:2px solid #b5e66b;outline-offse
 .hero-art{position:relative;isolation:isolate;overflow:hidden}
 .cultural-backdrop{
   position:absolute;inset:0;z-index:0;pointer-events:none;
-  background-image:linear-gradient(120deg,rgba(7,17,13,.12),rgba(7,17,13,.48)),url('/images/kolo-cultural-pattern.svg');
-  background-size:cover,cover;background-position:center;opacity:.9;
-  mix-blend-mode:screen;
+  background-image:linear-gradient(120deg,rgba(3,9,6,.18),rgba(3,9,6,.28)),url('/images/kolo-cultural-pattern.svg');
+  background-size:cover;background-position:center;opacity:1;
 }
 .hero-art>*:not(.cultural-backdrop){position:relative;z-index:1}
 .hero-art .kolo-stage{z-index:2}
