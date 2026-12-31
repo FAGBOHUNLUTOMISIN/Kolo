@@ -178,14 +178,20 @@ body{
   --green:#8fcf69;
 }
 html{background:#0b1110}
+html{min-height:100%;background:#07110d}
 body{
+  min-height:100vh;
   color:var(--ink);
   font-family:'Manrope',sans-serif;
-  background:
-    radial-gradient(ellipse at 82% -8%,rgba(84,135,93,.16),transparent 34rem),
-    radial-gradient(ellipse at 2% 42%,rgba(35,83,68,.13),transparent 30rem),
-    #0b1110;
+  background-color:#07110d;
+  background-image:linear-gradient(rgba(3,10,6,.22),rgba(3,10,6,.22)),url('/images/kolo-primary-cultural-background.svg');
+  background-size:cover,720px 520px;
+  background-position:center,center top;
+  background-repeat:repeat;
+  background-attachment:fixed;
 }
+#root{min-height:100vh;background:transparent}
+.app-shell,.app-shell.theme-light{background:transparent;min-height:100vh}
 button,input{font-family:'Manrope',sans-serif}
 button:focus-visible,input:focus-visible{outline:2px solid #b5e66b;outline-offset:3px}
 .app-shell{max-width:1320px;padding-left:clamp(20px,4.6vw,68px);padding-right:clamp(20px,4.6vw,68px)}
