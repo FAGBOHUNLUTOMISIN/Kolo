@@ -166,14 +166,14 @@ export default function KoloBox({ state = 'idle', compact = false }) {
       new THREE.PlaneGeometry(1.78, 1.38),
       new THREE.MeshStandardMaterial({ map: faceTexture, transparent: true, roughness: 0.8, metalness: 0.04 })
     );
-    face.position.set(0, -0.015, 0.638);
+    face.position.set(0, -0.015, 0.68);
     group.add(face);
 
     // Brass corner studs add a tactile, crafted finish.
     const studGeo = new THREE.SphereGeometry(0.035, 16, 12);
     [[-0.91,0.62],[0.91,0.62],[-0.91,-0.62],[0.91,-0.62]].forEach(([x,y]) => {
       const stud = new THREE.Mesh(studGeo, brass);
-      stud.position.set(x, y, 0.65);
+      stud.position.set(x, y, 0.69);
       group.add(stud);
     });
 
