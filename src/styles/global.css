@@ -350,3 +350,104 @@ button:focus-visible,input:focus-visible{outline:2px solid #b5e66b;outline-offse
   .bottom-nav button.active{background:#293a2a;color:#c4ed8c}
   .footer{padding-bottom:88px}
 }
+
+
+/* Cultural layer, clearer voice states, and light/dark appearance */
+.hero-art{position:relative;isolation:isolate;overflow:hidden}
+.cultural-backdrop{
+  position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(120deg,rgba(7,17,13,.12),rgba(7,17,13,.48)),url('/images/kolo-cultural-pattern.svg');
+  background-size:cover,cover;background-position:center;opacity:.9;
+  mix-blend-mode:screen;
+}
+.hero-art>*:not(.cultural-backdrop){position:relative;z-index:1}
+.hero-art .kolo-stage{z-index:2}
+.hero-art .art-label,.hero-art .art-caption{z-index:3}
+.theme-toggle{
+  width:38px;height:38px;display:grid;place-items:center;border-radius:10px;
+  border:1px solid #34453a;background:#17231d;color:#d9edbd;font-size:20px;
+  cursor:pointer;transition:transform .2s ease,background .2s ease;
+}
+.theme-toggle:hover{transform:rotate(-12deg);background:#24372a}
+.voice-feedback{
+  min-height:35px;margin-top:12px;padding:10px 12px;border:1px solid #34483a;
+  border-radius:9px;background:#101a15;color:#b9c9bb;font-size:11px;line-height:1.5;
+}
+.voice-feedback.listening{border-color:#91c84b;color:#d5efae;animation:voicePulse 1.2s ease-in-out infinite}
+.voice-feedback.heard{border-color:#6d9950;color:#d9efbd}
+.voice-button:disabled{opacity:.8;cursor:wait}
+@keyframes voicePulse{50%{box-shadow:0 0 0 4px #a9d76b15}}
+.celebration-backdrop{z-index:50}
+.break-success{position:relative;overflow:hidden;text-align:center;max-width:430px;padding:34px 30px 28px}
+.break-success:before{
+  content:"";position:absolute;inset:-60% -30% auto;height:260px;
+  background:radial-gradient(ellipse,#a8d76b25,transparent 70%);pointer-events:none;
+}
+.celebration-burst{position:relative;color:#c7aa72;letter-spacing:8px;font-size:23px;animation:burst 1.3s ease-out both}
+.success-emblem{
+  width:76px;height:76px;margin:4px auto 20px;display:grid;place-items:center;
+  border-radius:24px;background:linear-gradient(145deg,#c6ee8b,#6f9f48);
+  color:#142016;box-shadow:0 0 0 9px #a8d76b16,0 14px 32px #0005;
+  animation:successPop .65s cubic-bezier(.2,.8,.2,1) both;
+}
+.break-success h2{font-size:32px;margin:8px 0}
+.break-success>.muted{font-size:13px}
+.released-amount{font-family:'Space Grotesk',sans-serif;font-size:clamp(30px,8vw,42px);font-weight:700;color:#c9ed91;margin:18px 0 8px}
+.break-demo-note{font-size:10px;line-height:1.6;color:#9eaea1;margin:0 0 22px}
+@keyframes successPop{0%{opacity:0;transform:scale(.5) rotate(-12deg)}75%{transform:scale(1.1) rotate(3deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+
+/* A complete warm light appearance, switched from the top bar */
+.app-shell.theme-light{
+  color:#17251d;background:#edf1e9;min-height:100vh;
+}
+.theme-light .topbar{border-color:#d4ded2}
+.theme-light .brand{color:#18271f}
+.theme-light .brand-mark{color:#142016}
+.theme-light .welcome-row h1,.theme-light .section-head h2,.theme-light .saving-card h3{color:#18271f}
+.theme-light .muted,.theme-light .card-target,.theme-light .activity-count{color:#637267}
+.theme-light .demo-tag{background:#e2eadf;border-color:#cad9c8;color:#4e6554}
+.theme-light .hero-grid{background:linear-gradient(135deg,#dce8d8,#cbdcc9);border-color:#c0d1bf;box-shadow:0 20px 50px #1c392014}
+.theme-light .hero-copy h2,.theme-light .total-amount{color:#17271d}
+.theme-light .hero-art{background-color:#17271d}
+.theme-light .secondary-button{background:#f6f8f2;color:#24352a;border-color:#c7d4c5}
+.theme-light .tiny-note{color:#5f7163}
+.theme-light .saving-card,.theme-light .activity-panel{
+  background:linear-gradient(150deg,#fbfcf8,#e8eee6);border-color:#d1dbcf;box-shadow:0 12px 30px #1a2e1c0b;
+}
+.theme-light .saving-card h3,.theme-light .activity-detail strong,.theme-light .activity-row>b{color:#18271e}
+.theme-light .card-progress{background:#d6e0d3}
+.theme-light .card-actions,.theme-light .activity-row{border-color:#d8e1d6}
+.theme-light .activity-icon,.theme-light .category-icon{background:#dce8d7;color:#4b773d}
+.theme-light .voice-panel{background:linear-gradient(145deg,#dce8d8,#cbdcc9);border-color:#c3d5c1}
+.theme-light .voice-panel h2{color:#1a2a20}
+.theme-light .voice-panel p:not(.eyebrow){color:#536657}
+.theme-light .voice-panel .eyebrow{color:#4b783d}
+.theme-light .voice-feedback{background:#edf3e9;border-color:#cbd9c8;color:#4d6250}
+.theme-light .coming-card{border-color:#d0dbcd}
+.theme-light .ajo-card{background:linear-gradient(135deg,#e1ebdc,#d4e1d0)}
+.theme-light .spray-card{background:linear-gradient(135deg,#e6e9dc,#d6e0d0)}
+.theme-light .coming-card h2{color:#1c2a20}
+.theme-light .coming-card>p:not(.eyebrow){color:#5e6e60}
+.theme-light .bottom-nav{background:rgba(247,250,244,.94);border-color:#d1dbce;box-shadow:0 -8px 30px #20392312}
+.theme-light .bottom-nav button{color:#718074}
+.theme-light .bottom-nav button.active{color:#345e2d;background:#e0ebd9}
+.theme-light .footer{border-color:#d2ddd0;color:#6b7a6d}
+.theme-light .footer span:first-child{color:#1a2a20}
+.theme-light .theme-toggle{background:#e0e9dc;border-color:#c6d5c3;color:#385b32}
+.theme-light .language-pill{background:#e3ebdf;border-color:#cbd8c8;color:#304b35}
+.theme-light .modal{background:#f7faf4;color:#1a2a20;border-color:#d1ddce}
+.theme-light .modal h2{color:#18271e}
+.theme-light .modal .muted{color:#667769}
+.theme-light .form-stack input,.theme-light .money-input{background:#eef3eb;border-color:#ccd9ca;color:#1c2b20}
+.theme-light .choice-grid button{background:#edf3e9;border-color:#ccd9ca;color:#354a37}
+.theme-light .choice-grid button.selected{background:#dcebd3;color:#31522d;border-color:#79a65c}
+.theme-light .account-card{background:linear-gradient(135deg,#e2eddd,#d4e2d0);border-color:#c3d5be}
+.theme-light .account-number,.theme-light .account-meta b{color:#1d3022}
+.theme-light .account-card-top,.theme-light .account-meta,.theme-light .account-warning{color:#5e715e}
+.theme-light .plain-button{color:#526653}
+.theme-light .break-demo-note{color:#637367}
+@media(max-width:760px){
+  .theme-toggle{width:35px;height:35px}
+  .break-success{padding:29px 22px 23px}
+  .cultural-backdrop{opacity:.68}
+}
