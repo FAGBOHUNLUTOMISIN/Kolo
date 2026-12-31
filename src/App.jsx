@@ -67,7 +67,7 @@ export default function App() {
     finally { setBusy(false); }
   };
   const executeVoiceCommand = phrase => {
-    const command = phrase.toLowerCase().replace(/[.,!?]/g, ' ').replace(/\\s+/g, ' ').trim();
+    const command = phrase.toLowerCase().replace(/[.,!?]/g, ' ').replace(/\s+/g, ' ').trim();
     if (!command) { notify('I did not catch a clear request. Please try again.'); return; }
 
     if (/^(show|check|what is|how much|tell me).*(saving|balance|saved|kolo)/.test(command) || /my savings/.test(command)) {
@@ -79,7 +79,7 @@ export default function App() {
     const createMatch = command.match(/(?:create|make|start|open) (?:a )?(?:new )?kolo(?: for| to save for)? (.+)/) ||
       command.match(/(?:i want to save|save) for (.+)/);
     if (createMatch) {
-      const purpose = createMatch[1].replace(/\\b(?:please|now|today)\\b/g, '').trim();
+      const purpose = createMatch[1].replace(/\b(?:please|now|today)\b/g, '').trim();
       if (!purpose) { startCreate(); return; }
       setName(purpose.charAt(0).toUpperCase() + purpose.slice(1));
       setCategory(suggestions.find(item => purpose.toLowerCase().includes(item.toLowerCase())) || 'Rent');
@@ -89,7 +89,7 @@ export default function App() {
       return;
     }
 
-    const amountMatch = command.match(/(?:add|deposit|drop|put) (?:₦|naira )?([\\d,]+) (?:naira )?(?:into|in|to) (?:my )?(.+)/);
+    const amountMatch = command.match(/(?:add|deposit|drop|put) (?:₦|naira )?([\d,]+) (?:naira )?(?:into|in|to) (?:my )?(.+)/);
     if (amountMatch) {
       const value = Number(amountMatch[1].replace(/,/g, ''));
       const requestedName = amountMatch[2].trim();
