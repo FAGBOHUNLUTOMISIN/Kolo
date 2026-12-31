@@ -118,7 +118,7 @@ export default function App() {
 
     const isDeposit = hasAny(['add ', 'adding ', 'put ', 'putting ', 'deposit', 'save ', 'saving ', 'drop ', 'dropping ', 'contribute ', 'i want to', 'i am putting', 'i am adding', 'i’m adding', 'i’m putting', 'abeg']);
     if (isDeposit) {
-      const amountMatch = command.match(/(?:₦\s*)?([\d][\d,]*(?:\.\d+)?)(?:\s*(?:naira|ngn|k))?/);
+      const amountMatch = command.match(/(?:₦\s*)?([\d][\d,]*(?:\.\d+)?k?)(?:\s*(?:naira|ngn))?/);
       const value = amountMatch ? Number(amountMatch[1].replace(/,/g, '').replace(/k$/, '000')) : null;
       const destination = activeKolos.find(k => command.includes(k.name.toLowerCase()));
 
