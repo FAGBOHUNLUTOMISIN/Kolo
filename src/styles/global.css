@@ -451,3 +451,25 @@ button:focus-visible,input:focus-visible{outline:2px solid #b5e66b;outline-offse
   .break-success{padding:29px 22px 23px}
   .cultural-backdrop{opacity:.68}
 }
+
+
+/* Final accent correction: mineral emerald, not pale lime */
+:root{--terra:#36c98a;--terra-dark:#239c6b;--green:#36c98a}
+.brand-mark{background:linear-gradient(145deg,#5fe0aa,#1b9e70);box-shadow:0 5px 20px #36c98a24,inset 0 -3px 0 #167a57}
+.brand-dot,.accent-period,.text-button{color:#45d69b}
+.primary-button,.voice-button{background:#36c98a;color:#071a12;box-shadow:0 7px 24px #36c98a20}
+.primary-button:hover{background:#59dda7}
+.live-dot,.card-status i{background:#43d69a;box-shadow:0 0 10px #43d69a70}
+.card-progress span{background:linear-gradient(90deg,#1b9e70,#52dca5)}
+.card-numbers span,.card-actions button,.coming-soon{color:#45d69b}
+.voice-orbit{background:linear-gradient(145deg,#50dca4,#168b63);color:#071a12}
+.voice-panel .eyebrow,.voice-feedback.listening{color:#5cdda7}
+.voice-feedback.listening{border-color:#36c98a}
+.bottom-nav button.active{color:#55dba8}
+.success-emblem{background:linear-gradient(145deg,#5ce0aa,#168b63);color:#071a12;box-shadow:0 0 0 9px #36c98a16,0 14px 32px #0005}
+.released-amount{color:#58dba8}
+.theme-toggle{color:#5cdda7}
+.theme-light .brand-dot,.theme-light .accent-period,.theme-light .text-button{color:#168b63}
+.theme-light .primary-button,.theme-light .voice-button{background:#239c6b;color:#f5fff8}
+.theme-light .card-numbers span,.theme-light .card-actions button,.theme-light .coming-soon{color:#168b63}
+.theme-light .voice-orbit{background:linear-gradient(145deg,#45c98f,#168b63);color:#f4fff7}
