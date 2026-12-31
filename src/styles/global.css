@@ -594,3 +594,46 @@ button:focus-visible,input:focus-visible{outline:2px solid #b5e66b;outline-offse
 @media(max-width:760px){
   .theme-light .hero-art{border-top-color:#c0d4c3;border-left:0}
 }
+
+/* Dedicated Kolo stage: keep the secondary textile image behind the 3D box. */
+.hero-art{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background-color:#07170f !important;
+  background-image:
+    radial-gradient(ellipse at 52% 48%,rgba(28,126,79,.30),transparent 52%),
+    linear-gradient(135deg,rgba(3,12,8,.30),rgba(3,12,8,.58)),
+    url('/images/kolo-cultural-pattern.svg') !important;
+  background-size:cover,cover,cover !important;
+  background-position:center !important;
+  border:1px solid rgba(76,190,129,.28);
+}
+.hero-art:before{display:none !important}
+.hero-art>.cultural-backdrop{
+  position:absolute !important;
+  inset:0 !important;
+  z-index:0 !important;
+  display:block !important;
+  pointer-events:none;
+  background:
+    linear-gradient(135deg,rgba(4,14,9,.12),rgba(4,14,9,.38)),
+    url('/images/kolo-cultural-pattern.svg') center/cover no-repeat !important;
+  opacity:.92 !important;
+  mix-blend-mode:normal !important;
+}
+.hero-art>*:not(.cultural-backdrop){
+  position:relative;
+  z-index:1;
+}
+.hero-art .kolo-stage{z-index:2}
+.hero-art .art-label,.hero-art .art-caption{z-index:3}
+.theme-light .hero-art{
+  background-color:#07170f !important;
+  background-image:
+    radial-gradient(ellipse at 52% 48%,rgba(28,126,79,.30),transparent 52%),
+    linear-gradient(135deg,rgba(3,12,8,.30),rgba(3,12,8,.58)),
+    url('/images/kolo-cultural-pattern.svg') !important;
+  border-color:rgba(76,190,129,.38);
+}
+.theme-light .hero-art .art-label,.theme-light .hero-art .art-caption{color:#e0f4e8}
