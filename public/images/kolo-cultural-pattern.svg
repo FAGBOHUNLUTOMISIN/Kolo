@@ -1,34 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100">
 <defs>
- <pattern id="motif" width="400" height="300" patternUnits="userSpaceOnUse">
-  <rect width="400" height="300" fill="#050b08"/>
-  <g fill="none" stroke="#174b2a" stroke-width="7" opacity=".78">
-   <path d="M-30 40L130 150 -30 260M430 40L270 150 430 260"/>
-   <path d="M30 -30L200 110 370 -30M30 330L200 190 370 330"/>
-   <circle cx="200" cy="150" r="84"/><circle cx="200" cy="150" r="58"/><circle cx="200" cy="150" r="28"/>
-   <path d="M0 0L130 0 130 90 0 90ZM270 210H400V300H270Z"/>
-   <path d="M0 210L110 150 110 270 0 300ZM400 90L290 150 290 30 400 0Z"/>
-  </g>
-  <g fill="#174b2a" opacity=".8">
-   <path d="M18 18l55 0-27 48zM382 282h-55l27-48z"/>
-   <path d="M150 0h18v68h-18zM232 232h18v68h-18z"/>
-   <circle cx="90" cy="150" r="14"/><circle cx="310" cy="150" r="14"/>
-   <circle cx="200" cy="18" r="10"/><circle cx="200" cy="282" r="10"/>
-   <path d="M145 95l28 0 0 28-28 0zM227 177h28v28h-28z"/>
-  </g>
-  <g stroke="#0d351d" stroke-width="3" fill="none" opacity=".95">
-   <path d="M0 75L95 150 0 225M400 75L305 150 400 225"/>
-   <path d="M75 0L200 95 325 0M75 300L200 205 325 300"/>
-   <path d="M20 20h70v70H20zM310 210h70v70h-70z"/>
-   <path d="M35 35h40v40H35zM325 225h40v40h-40z"/>
-  </g>
-  <g fill="#1c5a30" opacity=".55">
-   <circle cx="30" cy="145" r="5"/><circle cx="370" cy="155" r="5"/>
-   <circle cx="200" cy="150" r="6"/><circle cx="110" cy="25" r="5"/><circle cx="290" cy="275" r="5"/>
-  </g>
+ <linearGradient id="base" x2="1" y2="1"><stop stop-color="#07130e"/><stop offset=".52" stop-color="#0c2418"/><stop offset="1" stop-color="#06100c"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#1b7045" stop-opacity=".42"/><stop offset="1" stop-color="#07130e" stop-opacity="0"/></radialGradient>
+ <pattern id="weave" width="360" height="300" patternUnits="userSpaceOnUse">
+  <path d="M0 150L180 0 360 150 180 300Z" fill="none" stroke="#2c9660" stroke-width="2.2" opacity=".55"/>
+  <path d="M55 150L180 45 305 150 180 255Z" fill="none" stroke="#b18b4d" stroke-width="1.4" opacity=".48"/>
+  <path d="M115 150L180 95 245 150 180 205Z" fill="#1b6942" fill-opacity=".18" stroke="#4bc18a" stroke-width="1.5" opacity=".7"/>
+  <path d="M180 0V300M0 150H360" stroke="#2a8054" stroke-width="1" opacity=".26"/>
+  <path d="M0 0L70 58 0 116M360 184L290 242 360 300M0 184L70 242 0 300M360 0L290 58 360 116" fill="none" stroke="#267b50" stroke-width="2" opacity=".48"/>
+  <circle cx="180" cy="150" r="8" fill="#c49a56" opacity=".8"/>
+  <circle cx="180" cy="150" r="20" fill="none" stroke="#d2ad70" stroke-width="1" opacity=".5"/>
+  <path d="M180 24l12 18-12 18-12-18zM180 240l12 18-12 18-12-18zM24 150l18-12 18 12-18 12zM300 150l18-12 18 12-18 12z" fill="#2a8b59" opacity=".55"/>
  </pattern>
- <radialGradient id="vignette"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient>
+ <linearGradient id="shade" x2="0" y2="1"><stop stop-color="#020805" stop-opacity=".12"/><stop offset="1" stop-color="#020805" stop-opacity=".48"/></linearGradient>
 </defs>
-<rect width="1200" height="900" fill="url(#motif)"/>
-<rect width="1200" height="900" fill="url(#vignette)"/>
+<rect width="1600" height="1100" fill="url(#base)"/>
+<rect width="1600" height="1100" fill="url(#glow)"/>
+<rect width="1600" height="1100" fill="url(#weave)"/>
+<rect width="1600" height="1100" fill="url(#shade)"/>
 </svg>
