@@ -66,19 +66,78 @@ export default function App() {
     } catch (error) { notify(error.message || 'This Kolo could not be closed.'); }
     finally { setBusy(false); }
   };
+  const executeVoiceCommand = phrase => {
+    const command = phrase.toLowerCase().replace(/[.,!?]/g, ' ').replace(/\\s+/g, ' ').trim();
+    if (!command) { notify('I did not catch a clear request. Please try again.'); return; }
+
+    if (/^(show|check|what is|how much|tell me).*(saving|balance|saved|kolo)/.test(command) || /my savings/.test(command)) {
+      const total = activeKolos.reduce((sum, k) => sum + Number(k.saved || 0), 0);
+      notify(`You have ${activeKolos.length} active Kolos with ${money(total)} saved in total.`);
+      return;
+    }
+
+    const createMatch = command.match(/(?:create|make|start|open) (?:a )?(?:new )?kolo(?: for| to save for)? (.+)/) ||
+      command.match(/(?:i want to save|save) for (.+)/);
+    if (createMatch) {
+      const purpose = createMatch[1].replace(/\\b(?:please|now|today)\\b/g, '').trim();
+      if (!purpose) { startCreate(); return; }
+      setName(purpose.charAt(0).toUpperCase() + purpose.slice(1));
+      setCategory(suggestions.find(item => purpose.toLowerCase().includes(item.toLowerCase())) || 'Rent');
+      setTarget('100000');
+      setModal('create');
+      notify(`I've prepared a Kolo for ${purpose}. Check the details and create it.`);
+      return;
+    }
+
+    const amountMatch = command.match(/(?:add|deposit|drop|put) (?:₦|naira )?([\\d,]+) (?:naira )?(?:into|in|to) (?:my )?(.+)/);
+    if (amountMatch) {
+      const value = Number(amountMatch[1].replace(/,/g, ''));
+      const requestedName = amountMatch[2].trim();
+      const destination = activeKolos.find(k => k.name.toLowerCase().includes(requestedName) || requestedName.includes(k.name.toLowerCase()));
+      if (!destination) { notify(`I couldn't find an active Kolo called ${requestedName}. Create it first or say its exact name.`); return; }
+      if (!Number.isFinite(value) || value <= 0) { notify('Please say a valid amount.'); return; }
+      setSelected(destination);
+      setAmount(String(value));
+      setModal('drop');
+      notify(`I've prepared a ${money(value)} deposit for ${destination.name}. Confirm it on screen.`);
+      return;
+    }
+
+    const breakMatch = command.match(/(?:break|open|close) (?:my )?(?:kolo )?(.+)/);
+    if (breakMatch) {
+      const requestedName = breakMatch[1].trim();
+      const destination = activeKolos.find(k => k.name.toLowerCase().includes(requestedName) || requestedName.includes(k.name.toLowerCase()));
+      if (!destination) { notify(`I couldn't find an active Kolo called ${requestedName}.`); return; }
+      setSelected(destination);
+      setModal('break');
+      notify(`I've opened the confirmation for ${destination.name}. Nothing will happen until you confirm.`);
+      return;
+    }
+
+    notify(`I heard “${phrase}”, but I don't know that command yet. Try creating a Kolo, checking savings, or preparing a deposit.`);
+  };
+
   const startVoice = () => {
     if (voiceState === 'listening') return;
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { setVoiceState('unsupported'); notify('Voice recognition is not supported in this browser.'); return; }
+    if (!SR) { setVoiceState('unsupported'); notify('Voice recognition is not supported in this browser. Try Chrome on Android.'); return; }
     const rec = new SR();
     rec.lang = ({ en:'en-NG', pcm:'en-NG', yo:'yo-NG', ha:'ha-NG', ig:'ig-NG' })[language] || 'en-NG';
     rec.interimResults = true;
     rec.maxAlternatives = 1;
+    let finalTranscript = '';
     setVoiceText('');
     setVoiceState('listening');
-    rec.onresult = e => { const phrase = Array.from(e.results).map(result => result[0].transcript).join(''); setVoiceText(phrase); };
+    rec.onresult = e => {
+      const phrase = Array.from(e.results).map(result => result[0].transcript).join(' ').trim();
+      finalTranscript = phrase;
+      setVoiceText(phrase);
+    };
     rec.onerror = () => { setVoiceState('error'); notify('I could not catch that. Check microphone permission and try again.'); };
-    rec.onend = () => setVoiceState(state => state === 'listening' ? 'heard' : state);
+    rec.onend = () => {
+      setVoiceState('heard');
+      if (finalTranscript) executeVoiceCommand(finalTranscript);
+    };
     try { rec.start(); } catch { setVoiceState('error'); notify('Voice input could not start. Please try again.'); }
   };
   if (!ready) return <div className="loading-screen"><KoloBox/><span>Preparing your Kolo…</span></div>;
@@ -131,7 +190,7 @@ export default function App() {
         <div className="section-head compact-head"><div><p className="eyebrow">YOUR JOURNEY</p><h2>{t.activity}</h2></div><span className="activity-count">{activity.length} updates</span></div>
         {activity.length ? activity.slice(0, 4).map(a => <div className="activity-row" key={a.id}><span className="activity-icon">{a.type === 'deposit' ? <ArrowDownToLine size={16}/> : <Check size={16}/>}</span><div className="activity-detail"><strong>{a.type === 'deposit' ? 'Money dropped in' : 'Kolo closed'}</strong><span>{a.label} · {new Date(a.createdAt).toLocaleDateString()}</span></div><b>{money(a.amount)}</b></div>) : <p className="muted">{t.noActivity}</p>}
       </div>
-      <aside className="voice-panel"><div className="voice-orbit"><Mic size={24}/></div><p className="eyebrow">SPEAK YOUR WAY</p><h2>{t.voice}</h2><p>{t.voiceHint}</p><button className={`voice-button voice-${voiceState}`} onClick={startVoice} disabled={voiceState === 'listening'}><Mic size={16}/>{voiceState === 'listening' ? 'Listening…' : voiceState === 'heard' ? 'Speak again' : 'Start speaking'}</button><div className={`voice-feedback ${voiceState}`} aria-live="polite">{voiceState === 'listening' ? 'I’m listening. Say what you want to do.' : voiceText ? `I heard: “${voiceText}”` : 'Try: “I want to save for school fees.”'}</div></aside>
+      <aside className="voice-panel"><div className="voice-orbit"><Mic size={24}/></div><p className="eyebrow">SPEAK YOUR WAY</p><h2>{t.voice}</h2><p>{t.voiceHint}</p><button className={`voice-button voice-${voiceState}`} onClick={startVoice} disabled={voiceState === 'listening'}><Mic size={16}/>{voiceState === 'listening' ? 'Listening…' : voiceState === 'heard' ? 'Speak again' : 'Start speaking'}</button><div className={`voice-feedback ${voiceState}`} aria-live="polite">{voiceState === 'listening' ? 'I’m listening. Say what you want to do.' : voiceText ? `I heard: “${voiceText}”` : 'Try: “Save for school fees”, “Add 5000 to Rent”, or “Show my savings.”'}</div></aside>
     </section>
 
     <section className="coming-grid">
