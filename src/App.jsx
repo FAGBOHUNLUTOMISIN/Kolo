@@ -9,7 +9,7 @@ const money = n => new Intl.NumberFormat('en-NG', { style: 'currency', currency:
 const suggestions = ['Rent', 'School fees', 'Emergency', 'December'];
 
 export default function App() {
-  const { kolos, activity, language, chooseLanguage, createKolo, deposit, breakKolo, ready } = useKolo();
+  const { kolos, activity, language, chooseLanguage, createKolo, deposit, breakKolo, resetDemoData, ready } = useKolo();
   const [showLanguage, setShowLanguage] = useState(!language);
   const [modal, setModal] = useState('');
   const [selected, setSelected] = useState(null);
@@ -222,7 +222,7 @@ export default function App() {
         <div className="profile-note"><Sparkles size={16}/><p>This is a demo profile stored in this browser. It is not a secure account and does not sync across devices. Secure sign-in and cloud profiles belong to a later backend phase.</p></div>
         <div className="profile-data-panel">
           <div><h3>Demo savings data</h3><p>Old savings can remain in this browser from earlier testing. Resetting clears this browser's Kolo demo goals and activity only.</p></div>
-          <button type="button" className="profile-reset-button" onClick={() => { if (window.confirm('Clear all Kolo demo goals and activity saved in this browser? This cannot be undone.')) { localStorage.removeItem('kolo.demo.v1'); window.location.reload(); } }}>Reset demo savings</button>
+          <button type="button" className="profile-reset-button" onClick={() => { if (window.confirm('Clear all Kolo demo goals and activity saved in this browser? This cannot be undone.')) { resetDemoData(); setSelected(null); setBreakResult(null); notify('Demo savings have been cleared on this browser.'); } }}>Reset demo savings</button>
         </div>
       </div>
     </section>}
@@ -275,9 +275,7 @@ export default function App() {
       <article className="coming-card spray-card"><span className="coming-icon"><Gift size={20}/></span><p className="eyebrow">GIVE WITH JOY</p><h2>{t.giftsTitle}</h2><p>{t.giftsSub}</p><span className="coming-soon">COMING IN THE NEXT BUILD</span></article>
     </section>
 
-    <nav className="bottom-nav" aria-label="Main navigation">
-      {[['home',Home,t.home],['circles',Users,t.circles],['gifts',Gift,t.gifts],['profile',UserRound,t.profile]].map(([id,Icon,label]) => <button key={id} className={tab === id ? 'active' : ''} onClick={() => {setTab(id); if(id === 'profile') { setProfileDraft(profileName); setModal(''); } else if(id !== 'home') notify(id === 'circles' ? t.circlesSub : t.giftsSub);}}><Icon size={19}/><span>{label}</span></button>)}
-    </nav>
+
 
     {showLanguage && <div className="modal-backdrop"><section className="modal language-modal"><div className="language-kolo"><KoloBox compact/></div><p className="eyebrow">WELCOME TO KOLO</p><h2>{t.chooseLanguage}</h2><p className="muted">Pick the language that feels like home.</p><div className="language-options">{languages.map(l => <button key={l.id} className={language === l.id ? 'chosen' : ''} onClick={() => chooseLanguage(l.id)}><span>{l.native}</span><small>{l.label}</small>{language === l.id && <Check size={17}/>}</button>)}</div><button className="primary-button full-button" onClick={() => {if(!language) chooseLanguage('en');setShowLanguage(false);}}>{t.continue}<ChevronRight size={17}/></button></section></div>}
 
@@ -301,6 +299,10 @@ export default function App() {
 
     {toast && <div className="toast"><span className="toast-check"><Check size={15}/></span>{toast}<button onClick={() => setToast('')}><X size={15}/></button></div>}
     </>}
+
+    <nav className="bottom-nav" aria-label="Main navigation">
+      {[['home',Home,t.home],['circles',Users,t.circles],['gifts',Gift,t.gifts],['profile',UserRound,t.profile]].map(([id,Icon,label]) => <button key={id} className={tab === id ? 'active' : ''} onClick={() => {setTab(id); if(id === 'profile') { setProfileDraft(profileName); setModal(''); } else if(id !== 'home') notify(id === 'circles' ? t.circlesSub : t.giftsSub);}}><Icon size={19}/><span>{label}</span></button>)}
+    </nav>
 
     <footer className="footer"><span>kolo<span className="brand-dot">.</span></span><span>Made with care, rooted in culture.</span><span>Prototype 0.1</span></footer>
   </main>;
