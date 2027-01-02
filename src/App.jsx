@@ -30,6 +30,10 @@ export default function App() {
   const [depositResult, setDepositResult] = useState(null);
   const [pendingVoiceAmount, setPendingVoiceAmount] = useState(null);
   const [theme, setTheme] = useState(() => localStorage.getItem('kolo.profile.theme') || 'dark');
+  useEffect(() => {
+    // Keep the appearance choice across reloads and future visits.
+    localStorage.setItem('kolo.profile.theme', theme);
+  }, [theme]);
   const [accountCopied, setAccountCopied] = useState(false);
   const [profileName, setProfileName] = useState(() => localStorage.getItem('kolo.profile.name') || '');
   const [profileDraft, setProfileDraft] = useState(() => localStorage.getItem('kolo.profile.name') || '');
