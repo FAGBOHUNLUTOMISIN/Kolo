@@ -290,7 +290,7 @@ export default function App() {
             <button className="primary-button full-button" type="submit">Save profile <Check size={16}/></button>
           </form>
         </> : <>
-          <div className="profile-view-top"><div className="profile-avatar-large">{profilePhoto ? <img src={profilePhoto} alt="Your profile"/> : (profileName.trim()[0] || 'K').toUpperCase()}</div><div><h2>{profileName || 'Your Kolo profile'}</h2><p>YOUR PERSONAL KOLO SPACE</p></div><button type="button" className="profile-edit-button" onClick={() => {setProfileDraft(profileName);setProfileMode('edit');}}>Edit</button></div>
+          <div className="profile-view-top"><div className="profile-avatar-wrap"><div className="profile-avatar-large">{profilePhoto ? <img src={profilePhoto} alt="Your profile"/> : (profileName.trim()[0] || 'K').toUpperCase()}</div><label className="profile-photo-add" htmlFor="profile-photo-upload" aria-label="Change profile picture" title="Change profile picture"><Plus size={17}/></label><input id="profile-photo-upload" className="profile-photo-hidden-input" type="file" accept="image/png,image/jpeg,image/webp" onChange={e => { const file=e.target.files?.[0]; if(!file)return; if(file.size>1500000){notify('Please choose an image smaller than 1.5 MB.');e.target.value='';return;} const reader=new FileReader();reader.onload=()=>{const photo=String(reader.result||'');setProfilePhoto(photo);localStorage.setItem('kolo.profile.photo',photo);notify('Profile picture updated.');};reader.readAsDataURL(file);e.target.value=''; }}/></div><div><h2>{profileName || 'Your Kolo profile'}</h2><p>YOUR PERSONAL KOLO SPACE</p></div><button type="button" className="profile-edit-button" onClick={() => {setProfileDraft(profileName);setProfileMode('edit');}}>Edit details</button></div>
           <div className="profile-details-list">
             <div><span>Preferred language</span><strong>{languages.find(l => l.id === language)?.native || 'English'} · {languages.find(l => l.id === language)?.label || 'English'}</strong></div>
             <div><span>Appearance</span><strong>{theme === 'dark' ? 'Dark · Cinematic emerald' : 'Light · Soft and bright'}</strong></div>
@@ -354,20 +354,20 @@ export default function App() {
 
 
 
-    {showWelcome && <div className="welcome-screen" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
-      <div className="welcome-screen-top"><a className="welcome-brand" href="#" onClick={e => e.preventDefault()}><span className="brand-mark">K</span><span>kolo</span></a><span className="welcome-edition">A NIGERIAN SAVINGS EXPERIENCE</span></div>
-      <div className="welcome-screen-main">
-        <div className="welcome-copy">
-          <p className="welcome-kicker"><span/> MADE OF HOME. BUILT FOR TOMORROW.</p>
-          <h1 id="welcome-title">Small beginnings.<br/><em>Beautiful futures.</em></h1>
-          <p className="welcome-description">Give the things that matter a place of their own. Save with purpose, one Kolo at a time.</p>
-          <div className="welcome-language-block"><span className="welcome-language-label">CHOOSE YOUR LANGUAGE</span><div className="welcome-language-options">{languages.map(l => <button type="button" key={l.id} className={language === l.id ? 'chosen' : ''} onClick={() => chooseLanguage(l.id)}><strong>{l.native}</strong><small>{l.label}</small>{language === l.id && <Check size={15}/>}</button>)}</div></div>
-          <button type="button" className="welcome-enter-button" onClick={() => {if(!language) chooseLanguage('en');localStorage.setItem('kolo.welcome.seen','yes');setShowWelcome(false);setShowLanguage(false);}}>Enter Kolo <ChevronRight size={19}/></button>
-          <p className="welcome-signature">Akọjọpọ Kere <span>·</span> Little by little, it grows.</p>
-        </div>
-        <div className="welcome-art"><div className="welcome-art-glow"/><div className="welcome-art-frame"><KoloBox compact/></div><span className="welcome-art-index">01 — YOUR SAVINGS, YOUR PURPOSE</span><span className="welcome-art-note">ROOTED IN CULTURE. MADE FOR WHAT’S NEXT.</span></div>
+    {showWelcome && <div className="welcome-screen welcome-screen-minimal" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+      <div className="welcome-minimal-brand"><span className="welcome-minimal-mark">K</span><span>kolo</span></div>
+      <div className="welcome-minimal-content">
+        <p className="welcome-minimal-eyebrow">MADE OF HOME. BUILT FOR TOMORROW.</p>
+        <h1 id="welcome-title" className="welcome-animated-title" aria-label="Welcome to Kolo">
+          <span className="welcome-word welcome-word-one">Welcome</span>
+          <span className="welcome-word welcome-word-two">to</span>
+          <span className="welcome-word welcome-word-three">Kolo<span className="welcome-title-period">.</span></span>
+        </h1>
+        <p className="welcome-minimal-subtitle">Little by little, it grows.</p>
+        <button type="button" className="welcome-enter-button welcome-enter-minimal" onClick={() => {if(!language) chooseLanguage('en');localStorage.setItem('kolo.welcome.seen','yes');setShowWelcome(false);setShowLanguage(false);}}>Enter Kolo <ChevronRight size={19}/></button>
       </div>
-      <div className="welcome-screen-foot"><span>ROOTED IN NIGERIAN CULTURE</span><span>MADE FOR YOUR TOMORROW <span className="welcome-foot-star">✳</span></span></div>
+      <span className="welcome-watermark" aria-hidden="true">KOLO</span>
+      <div className="welcome-minimal-foot"><span>ROOTED IN CULTURE</span><span>MADE FOR TOMORROW</span></div>
     </div>}
 
     {showLanguage && !showWelcome && <div className="modal-backdrop"><section className="modal language-modal"><div className="language-kolo"><KoloBox compact/></div><p className="eyebrow">WELCOME TO KOLO</p><h2>{t.chooseLanguage}</h2><p className="muted">Pick the language that feels like home.</p><div className="language-options">{languages.map(l => <button key={l.id} className={language === l.id ? 'chosen' : ''} onClick={() => chooseLanguage(l.id)}><span>{l.native}</span><small>{l.label}</small>{language === l.id && <Check size={17}/>}</button>)}</div><button className="primary-button full-button" onClick={() => {if(!language) chooseLanguage('en');setShowLanguage(false);}}>{t.continue}<ChevronRight size={17}/></button></section></div>}
