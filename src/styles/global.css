@@ -951,3 +951,39 @@ button:focus-visible,input:focus-visible{outline:2px solid #b5e66b;outline-offse
   .activity-panel{max-height:390px;padding:18px}
   .activity-list{max-height:300px}
 }
+
+
+/* Light theme activity card: the theme class is on .app-shell itself. */
+.app-shell.theme-light .activity-panel{
+  background:#eef4ed !important;
+  background-image:none !important;
+  border:1px solid #cbdacb !important;
+  box-shadow:0 12px 28px rgba(20,55,31,.10) !important;
+  color:#203629 !important;
+}
+.app-shell.theme-light .activity-panel .compact-head h2{
+  color:#203629 !important;
+  text-shadow:none !important;
+}
+.app-shell.theme-light .activity-panel .compact-head .eyebrow{
+  color:#34734a !important;
+  text-shadow:none !important;
+}
+.app-shell.theme-light .activity-panel .activity-count,
+.app-shell.theme-light .activity-panel .activity-detail span{
+  color:#627568 !important;
+  text-shadow:none !important;
+}
+.app-shell.theme-light .activity-panel .activity-detail strong,
+.app-shell.theme-light .activity-panel .activity-row>b{
+  color:#203629 !important;
+  text-shadow:none !important;
+}
+.app-shell.theme-light .activity-panel .activity-row,
+.app-shell.theme-light .activity-panel .activity-list .activity-row:first-child{
+  border-color:#d4e0d4 !important;
+}
+.app-shell.theme-light .activity-panel .activity-icon{
+  background:#dcecdf !important;
+  color:#26734b !important;
+}
