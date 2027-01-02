@@ -393,7 +393,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #b5e66b;outline-offse
 .voice-button:disabled{opacity:.8;cursor:wait}
 @keyframes voicePulse{50%{box-shadow:0 0 0 4px #a9d76b15}}
 .celebration-backdrop{z-index:50}
-.break-success{position:relative;overflow:hidden;text-align:center;max-width:430px;padding:34px 30px 28px}
+.break-success{position:relative;overflow-x:hidden;overflow-y:auto;text-align:center;max-width:430px;width:100%;max-height:calc(100dvh - 36px);padding:34px 30px 28px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .break-success:before{
   content:"";position:absolute;inset:-60% -30% auto;height:260px;
   background:radial-gradient(ellipse,#a8d76b25,transparent 70%);pointer-events:none;
