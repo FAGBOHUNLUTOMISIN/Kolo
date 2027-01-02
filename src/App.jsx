@@ -27,6 +27,8 @@ export default function App() {
   const [pendingVoiceAmount, setPendingVoiceAmount] = useState(null);
   const [theme, setTheme] = useState('dark');
   const [accountCopied, setAccountCopied] = useState(false);
+  const [profileName, setProfileName] = useState(() => localStorage.getItem('kolo.profile.name') || '');
+  const [profileDraft, setProfileDraft] = useState(() => localStorage.getItem('kolo.profile.name') || '');
   const t = translations[language || 'en'];
   const activeKolos = kolos.filter(k => k.status === 'active');
   const current = selected ? (kolos.find(k => k.id === selected.id) || activeKolos[0]) : activeKolos[0];
@@ -34,6 +36,7 @@ export default function App() {
   const notify = message => { setToast(message); window.setTimeout(() => setToast(''), 3200); };
 
   const startCreate = () => { setName(''); setCategory('Rent'); setTarget('100000'); setModal('create'); };
+  const openProfile = () => { setProfileDraft(profileName); setModal('profile'); };
   const copyDemoAccount = async () => {
     try {
       await navigator.clipboard.writeText('0123456789');
@@ -194,12 +197,12 @@ export default function App() {
       <a className="brand" href="#" onClick={e => e.preventDefault()}><span className="brand-mark">K</span><span>kolo<span className="brand-dot">.</span></span></a>
       <div className="top-actions">
         <button className="theme-toggle" onClick={() => setTheme(value => value === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>{theme === 'dark' ? '☼' : '◐'}</button><button className="language-pill" onClick={() => setShowLanguage(true)}>{languages.find(l => l.id === language)?.native || 'English'} <ChevronRight size={14}/></button>
-        <span className="avatar">T</span>
+        <span className="avatar">{(profileName.trim()[0] || 'K').toUpperCase()}</span>
       </div>
     </header>
 
     <section className="welcome-row">
-      <div><p className="eyebrow">{t.hello} <span className="sun">✳</span></p><h1>{t.tagline}</h1><p className="muted">A little discipline today. A softer landing tomorrow.</p></div>
+      <div><p className="eyebrow">{t.hello}{profileName ? `, ${profileName}` : ''} <span className="sun">✳</span></p><h1>{t.tagline}</h1><p className="muted">A little discipline today. A softer landing tomorrow.</p></div>
       <div className="demo-tag"><span className="live-dot"/>{t.demo}</div>
     </section>
 
@@ -246,10 +249,12 @@ export default function App() {
     </section>
 
     <nav className="bottom-nav" aria-label="Main navigation">
-      {[['home',Home,t.home],['circles',Users,t.circles],['gifts',Gift,t.gifts],['profile',UserRound,t.profile]].map(([id,Icon,label]) => <button key={id} className={tab === id ? 'active' : ''} onClick={() => {setTab(id); if(id !== 'home') notify(id === 'circles' ? t.circlesSub : id === 'gifts' ? t.giftsSub : 'Profile settings are part of the next build.');}}><Icon size={19}/><span>{label}</span></button>)}
+      {[['home',Home,t.home],['circles',Users,t.circles],['gifts',Gift,t.gifts],['profile',UserRound,t.profile]].map(([id,Icon,label]) => <button key={id} className={tab === id ? 'active' : ''} onClick={() => {setTab(id); if(id === 'profile') openProfile(); else if(id !== 'home') notify(id === 'circles' ? t.circlesSub : t.giftsSub);}}><Icon size={19}/><span>{label}</span></button>)}
     </nav>
 
     {showLanguage && <div className="modal-backdrop"><section className="modal language-modal"><div className="language-kolo"><KoloBox compact/></div><p className="eyebrow">WELCOME TO KOLO</p><h2>{t.chooseLanguage}</h2><p className="muted">Pick the language that feels like home.</p><div className="language-options">{languages.map(l => <button key={l.id} className={language === l.id ? 'chosen' : ''} onClick={() => chooseLanguage(l.id)}><span>{l.native}</span><small>{l.label}</small>{language === l.id && <Check size={17}/>}</button>)}</div><button className="primary-button full-button" onClick={() => {if(!language) chooseLanguage('en');setShowLanguage(false);}}>{t.continue}<ChevronRight size={17}/></button></section></div>}
+
+    {modal === 'profile' && <Modal title="Your profile" onClose={() => setModal('')}><p className="muted modal-sub">Personalise your Kolo experience. This profile is currently saved on this device only; it is not an account or sign-in.</p><form className="form-stack" onSubmit={e => {e.preventDefault();const value=profileDraft.trim();localStorage.setItem('kolo.profile.name',value);setProfileName(value);setModal('');notify('Profile name saved on this device.');}}><label>Display name<input value={profileDraft} onChange={e => setProfileDraft(e.target.value)} placeholder="What should Kolo call you?" maxLength={40}/></label><label>Preferred language<div className="choice-grid">{languages.map(l => <button type="button" className={language === l.id ? 'selected' : ''} key={l.id} onClick={() => chooseLanguage(l.id)}>{l.native}</button>)}</div></label><button className="primary-button full-button" type="submit">Save profile <Check size={16}/></button></form><p className="account-warning"><Sparkles size={15}/>Demo profile only. Secure sign-in and cloud-synced profiles will come with the backend.</p></Modal>}
 
     {modal === 'voice-destination' && <Modal title="Choose a Kolo" onClose={() => {setModal('');setPendingVoiceAmount(null);}}><p className="muted modal-sub">Where should I prepare the {money(pendingVoiceAmount || 0)} deposit?</p><div className="choice-grid">{activeKolos.map(k => <button type="button" key={k.id} onClick={() => {setSelected(k);setAmount(String(pendingVoiceAmount || 5000));setPendingVoiceAmount(null);setModal('drop');notify('Deposit prepared. Review and confirm it on screen.');}}>{k.name}</button>)}</div></Modal>}
 
