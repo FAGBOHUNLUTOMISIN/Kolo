@@ -9,7 +9,7 @@ const money = n => new Intl.NumberFormat('en-NG', { style: 'currency', currency:
 const suggestions = ['Rent', 'School fees', 'Emergency', 'December'];
 
 export default function App() {
-  const { kolos, activity, language, chooseLanguage, createKolo, deposit, breakKolo, resetDemoData, ready } = useKolo();
+  const { kolos, activity, language, chooseLanguage, createKolo, deposit, withdraw, breakKolo, resetDemoData, ready } = useKolo();
   const [showWelcome, setShowWelcome] = useState(() => localStorage.getItem('kolo.welcome.seen') !== 'yes');
   const [showLanguage, setShowLanguage] = useState(!language);
   const [modal, setModal] = useState('');
@@ -25,6 +25,7 @@ export default function App() {
   const [voiceState, setVoiceState] = useState('idle');
   const [busy, setBusy] = useState(false);
   const [breakResult, setBreakResult] = useState(null);
+  const [breakAmount, setBreakAmount] = useState('');
   const [breakDestination, setBreakDestination] = useState({ bank: 'Demo Bank', accountNumber: '', accountName: '' });
   const [depositResult, setDepositResult] = useState(null);
   const [pendingVoiceAmount, setPendingVoiceAmount] = useState(null);
@@ -101,6 +102,9 @@ export default function App() {
   };
   const prepareBreak = () => {
     if (!current) return;
+    const value = Number(breakAmount);
+    if (!Number.isFinite(value) || value <= 0) { notify('Enter an amount greater than zero.'); return; }
+    if (value > Number(current.saved || 0)) { notify('You cannot remove more than the available Kolo balance.'); return; }
     const accountNumber = breakDestination.accountNumber.replace(/\\s/g, '');
     if (!/^[0-9]{10}$/.test(accountNumber)) {
       notify('Enter a valid 10-digit demo destination account number.');
@@ -111,7 +115,7 @@ export default function App() {
       return;
     }
     setBreakDestination(value => ({ ...value, accountNumber }));
-    setBreakResult({ name: current.name, amount: current.saved, destination: { ...breakDestination, accountNumber, accountName: breakDestination.accountName.trim() } });
+    setBreakResult({ name: current.name, amount: value, full: value === Number(current.saved || 0), destination: { ...breakDestination, accountNumber, accountName: breakDestination.accountName.trim() } });
     setModal('break-review');
   };
   const doBreak = async () => {
@@ -119,10 +123,16 @@ export default function App() {
     setBusy(true);
     try {
       await new Promise(resolve => window.setTimeout(resolve, 1400));
-      await breakKolo(current.id);
+      if (breakResult.full) {
+        await breakKolo(current.id);
+        setSelected(null);
+        setBoxState('break');
+      } else {
+        await withdraw(current.id, breakResult.amount);
+        setSelected(current);
+        setBoxState('idle');
+      }
       setModal('broken');
-      setSelected(null);
-      setBoxState('break');
     } catch (error) { notify(error.message || 'This Kolo could not be closed.'); }
     finally { setBusy(false); }
   };
@@ -152,6 +162,7 @@ export default function App() {
         return;
       }
       setSelected(destination);
+      setBreakAmount('');
       setModal('break');
       notify(`I've prepared the confirmation for ${destination.name}. Nothing happens until you confirm on screen.`);
       return;
@@ -373,10 +384,11 @@ export default function App() {
 
     {modal === 'deposit-success' && depositResult && <div className="modal-backdrop"><section className="modal deposit-success" role="dialog" aria-modal="true" aria-labelledby="deposit-success-title"><div className="deposit-success-icon" aria-hidden="true"><Check size={34}/></div><p className="eyebrow">DEMO DEPOSIT CONFIRMED</p><h2 id="deposit-success-title">It’s in your Kolo.</h2><p className="muted">Your simulated deposit was added to <strong>{depositResult.name}</strong>.</p><div className="deposit-success-amount">{money(depositResult.amount)}</div><p className="deposit-success-note">This is a prototype confirmation. No real money has moved.</p><button className="primary-button full-button" onClick={() => {setModal('');setDepositResult(null);setBoxState('idle');setTab('home');}}>Back to Kolo <ChevronRight size={17}/></button></section></div>}
 
-    {modal === 'break' && current && <Modal title="Where should your money go?" onClose={() => setModal('')}>
-      <div className="break-preview"><KoloBox compact state="break"/><p><strong>{current.name}</strong> · {money(current.saved)} to be released</p></div>
-      <p className="muted modal-sub">Enter the destination bank details. This is a simulated recipient form; it will not contact a bank or move real money.</p>
+    {modal === 'break' && current && <Modal title="Break Kolo" onClose={() => setModal('')}>
+      <div className="break-preview"><KoloBox compact state="break"/><p><strong>{current.name}</strong> · {money(current.saved)} available</p></div>
+      <p className="muted modal-sub">Enter how much you want to remove. A partial amount leaves this Kolo open; removing the full balance closes it.</p>
       <form className="form-stack break-destination-form" onSubmit={e => { e.preventDefault(); prepareBreak(); }}>
+        <label>Amount to remove<input inputMode="decimal" type="number" min="1" max={current.saved} step="1" value={breakAmount} onChange={e => setBreakAmount(e.target.value)} placeholder="Enter amount" required/></label>
         <label>Destination bank<select value={breakDestination.bank} onChange={e => setBreakDestination(v => ({...v,bank:e.target.value}))}><option>Demo Bank</option><option>Community Demo Bank</option><option>Everyday Demo Bank</option></select></label>
         <label>Account number<input inputMode="numeric" autoComplete="off" maxLength={10} value={breakDestination.accountNumber} onChange={e => setBreakDestination(v => ({...v,accountNumber:e.target.value.replace(/[^0-9]/g,'').slice(0,10)}))} placeholder="Enter 10-digit demo number" required/></label>
         <label>Account holder name<input value={breakDestination.accountName} onChange={e => setBreakDestination(v => ({...v,accountName:e.target.value}))} placeholder="Enter recipient name" maxLength={60} required/></label>
@@ -387,13 +399,14 @@ export default function App() {
     </Modal>}
 
     {modal === 'break-review' && breakResult && <Modal title="Confirm where it’s going" onClose={() => setModal('break')}>
-      <div className="break-transfer-summary"><span>KOLO TO BE OPENED</span><strong>{breakResult.name}</strong><b>{money(breakResult.amount)}</b><span>DEMO DESTINATION</span><strong>{breakResult.destination.accountName}</strong><p>{breakResult.destination.bank} · {breakResult.destination.accountNumber}</p></div>
+      <div className="break-transfer-summary"><span>{breakResult.full ? 'KOLO TO BE CLOSED' : 'AMOUNT TO REMOVE'}</span><strong>{breakResult.name}</strong><b>{money(breakResult.amount)}</b>
+      {breakResult.full ? <p>The full balance will be released and this Kolo will close.</p> : <p>{money(Math.max(0, Number(current?.saved || 0) - breakResult.amount))} will remain in this Kolo.</p>}<span>DEMO DESTINATION</span><strong>{breakResult.destination.accountName}</strong><p>{breakResult.destination.bank} · {breakResult.destination.accountNumber}</p></div>
       <p className="break-lookup-note"><Sparkles size={14}/> This is a demo transfer simulation. No bank has been contacted and no money will move.</p>
       <button className="danger-button full-button" onClick={doBreak} disabled={busy}>{busy ? 'Processing transfer…' : 'Confirm simulated transfer'}</button>
       <button className="plain-button full-button" onClick={() => setModal('break')}>Back to details</button>
     </Modal>}
 
-    {modal === 'broken' && breakResult && <div className="modal-backdrop celebration-backdrop"><section className="modal break-success" role="dialog" aria-modal="true" aria-labelledby="break-success-title"><div className="celebration-burst" aria-hidden="true">✦　✧　✦</div><div className="success-emblem"><Check size={34}/></div><p className="eyebrow">DEMO TRANSFER COMPLETE</p><h2 id="break-success-title">Your Kolo is open.</h2><p className="muted">The saved amount from <strong>{breakResult.name}</strong> has been assigned to this demo destination:</p><div className="released-amount">{money(breakResult.amount)}</div><div className="break-receipt"><span>RECIPIENT</span><strong>{breakResult.destination.accountName}</strong><span>BANK</span><strong>{breakResult.destination.bank}</strong><span>ACCOUNT NUMBER</span><strong>{breakResult.destination.accountNumber}</strong><span>STATUS</span><strong className="break-receipt-status">SIMULATED · NO REAL TRANSFER</strong></div><p className="break-demo-note">This is a prototype receipt. No real money moved and no bank account was checked.</p><button className="primary-button full-button" onClick={() => {setModal('');setBreakResult(null);setBreakDestination({bank:'Demo Bank',accountNumber:'',accountName:''});setBoxState('idle');}}>Back to my Kolos <ChevronRight size={17}/></button></section></div>}
+    {modal === 'broken' && breakResult && <div className="modal-backdrop celebration-backdrop"><section className="modal break-success" role="dialog" aria-modal="true" aria-labelledby="break-success-title"><div className="celebration-burst" aria-hidden="true">✦　✧　✦</div><div className="success-emblem"><Check size={34}/></div><p className="eyebrow">DEMO TRANSFER COMPLETE</p><h2 id="break-success-title">{breakResult.full ? 'Your Kolo is open.' : 'Withdrawal complete.'}</h2><p className="muted">{breakResult.full ? <>The full balance from <strong>{breakResult.name}</strong> has been assigned to this demo destination:</> : <>Your partial withdrawal from <strong>{breakResult.name}</strong> has been assigned to this demo destination. Your Kolo remains open.</>}</p><div className="released-amount">{money(breakResult.amount)}</div><div className="break-receipt"><span>RECIPIENT</span><strong>{breakResult.destination.accountName}</strong><span>BANK</span><strong>{breakResult.destination.bank}</strong><span>ACCOUNT NUMBER</span><strong>{breakResult.destination.accountNumber}</strong><span>STATUS</span><strong className="break-receipt-status">SIMULATED · NO REAL TRANSFER</strong></div><p className="break-demo-note">This is a prototype receipt. No real money moved and no bank account was checked.</p><button className="primary-button full-button" onClick={() => {setModal('');setBreakResult(null);setBreakAmount('');setBreakDestination({bank:'Demo Bank',accountNumber:'',accountName:''});setBoxState('idle');}}>Back to my Kolos <ChevronRight size={17}/></button></section></div>}
 
     {toast && <div className="toast"><span className="toast-check"><Check size={15}/></span>{toast}<button onClick={() => setToast('')}><X size={15}/></button></div>}
     </>}
