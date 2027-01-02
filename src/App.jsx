@@ -64,10 +64,15 @@ export default function App() {
     if (!Number.isFinite(value) || value <= 0) { notify('Enter an amount greater than zero.'); return; }
     setBusy(true);
     try {
-      await deposit(current.id, value);
+      // Keep the processing animation visible long enough to read, even when
+      // the local demo save finishes almost instantly.
+      await Promise.all([
+        deposit(current.id, value),
+        new Promise(resolve => window.setTimeout(resolve, 1350))
+      ]);
       setDepositResult({ name: current.name, amount: value });
-      setModal('deposit-success');
       setBoxState('deposit');
+      setModal('deposit-success');
       window.setTimeout(() => setBoxState('idle'), 1500);
     } catch (error) { notify(error.message || 'The demo deposit could not be saved.'); }
     finally { setBusy(false); }
@@ -326,7 +331,7 @@ export default function App() {
       <div className="account-meta"><span><small>ACCOUNT NAME</small><b>{t.accountName}</b></span><span className="account-provider"><small>PROVIDER</small><b>{t.bank}</b></span></div>
       <button type="button" className="account-copy" onClick={copyDemoAccount}><Copy size={14}/>{accountCopied ? 'Copied' : 'Copy account number'}</button>
       <span className="account-card-glow" aria-hidden="true"/>
-    </div><p className="account-warning"><Sparkles size={15}/>{t.accountNote}</p><label className="amount-label">{t.amount}<div className="money-input"><span>₦</span><input type="number" min="1" value={amount} onChange={e => setAmount(e.target.value)}/></div></label><button className="primary-button full-button" onClick={simulate} disabled={busy}><ArrowDownToLine size={17}/>{busy ? 'Saving…' : t.simulate}</button></Modal>}
+    </div><p className="account-warning"><Sparkles size={15}/>{t.accountNote}</p><label className="amount-label">{t.amount}<div className="money-input"><span>₦</span><input type="number" min="1" value={amount} onChange={e => setAmount(e.target.value)}/></div></label><button className={`primary-button full-button deposit-action-button ${busy ? 'is-processing' : ''}`} onClick={simulate} disabled={busy} aria-live="polite">{busy ? <><span className="processing-dots" aria-hidden="true"><i/><i/><i/></span><span>Processing deposit</span></> : <><ArrowDownToLine size={17}/>{t.simulate}</>}</button>{busy && <p className="deposit-processing-hint" role="status">Please wait while your demo deposit is being confirmed.</p>}</Modal>}
 
     {modal === 'deposit-success' && depositResult && <div className="modal-backdrop"><section className="modal deposit-success" role="dialog" aria-modal="true" aria-labelledby="deposit-success-title"><div className="deposit-success-icon" aria-hidden="true"><Check size={34}/></div><p className="eyebrow">DEMO DEPOSIT CONFIRMED</p><h2 id="deposit-success-title">It’s in your Kolo.</h2><p className="muted">Your simulated deposit was added to <strong>{depositResult.name}</strong>.</p><div className="deposit-success-amount">{money(depositResult.amount)}</div><p className="deposit-success-note">This is a prototype confirmation. No real money has moved.</p><button className="primary-button full-button" onClick={() => {setModal('');setDepositResult(null);setBoxState('idle');setTab('home');}}>Back to Kolo <ChevronRight size={17}/></button></section></div>}
 
