@@ -199,7 +199,7 @@ export default function App() {
       <a className="brand" href="#" onClick={e => e.preventDefault()}><span className="brand-mark">K</span><span>kolo<span className="brand-dot">.</span></span></a>
       <div className="top-actions">
         <button className="theme-toggle" onClick={() => setTheme(value => value === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>{theme === 'dark' ? '☼' : '◐'}</button><button className="language-pill" onClick={() => setShowLanguage(true)}>{languages.find(l => l.id === language)?.native || 'English'} <ChevronRight size={14}/></button>
-        <button type="button" className="avatar" onClick={openProfile} aria-label="Open profile">{(profileName.trim()[0] || 'K').toUpperCase()}</button>
+        <button type="button" className="avatar" onClick={openProfile} aria-label="Open profile">{profilePhoto ? <img src={profilePhoto} alt="" /> : (profileName.trim()[0] || 'K').toUpperCase()}</button>
       </div>
     </header>
 
@@ -207,7 +207,7 @@ export default function App() {
       <div className="profile-screen-heading">
         <p className="eyebrow">YOUR KOLO SPACE</p>
         <h1>{profileMode === 'edit' ? 'Create your profile' : 'My profile'}<span className="accent-period">.</span></h1>
-        <p className="muted">{profileMode === 'edit' ? 'A few details to make Kolo feel like yours.' : 'Your details and personal Kolo preferences.'}</p>
+        <p className="muted">{profileMode === 'edit' ? 'A few details to make Kolo feel like yours.' : 'Your details and personal Kolo preferences.'}</p><button type="button" className="profile-home-button" onClick={() => setTab('home')}><Home size={15}/> Back to Home</button>
       </div>
       <div className="profile-panel">
         {profileMode === 'edit' ? <>
@@ -221,8 +221,8 @@ export default function App() {
             localStorage.setItem('kolo.profile.theme', theme);
             setProfileName(value);
             setProfileMode('view');
-            setTab('profile');
-            notify('Your Kolo profile is ready.');
+            setTab('home');
+            notify('Your Kolo profile is saved. Welcome home.');
           }}>
             <div className="profile-setup-intro"><div className="profile-avatar-large">{profilePhoto ? <img src={profilePhoto} alt="Profile preview"/> : (profileDraft.trim()[0] || 'K').toUpperCase()}</div><div><h2>Let’s set up your profile</h2><p>Your name, look and language.</p></div></div>
             <label>Display name<input value={profileDraft} onChange={e => setProfileDraft(e.target.value)} placeholder="What should Kolo call you?" maxLength={40} required/></label>
