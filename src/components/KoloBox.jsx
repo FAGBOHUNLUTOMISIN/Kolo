@@ -181,67 +181,80 @@ export default function KoloBox({ state = 'idle', compact = false }) {
       metalness: 0.02,
       bumpScale: 0.035
     });
-    const bodyGeometry = new THREE.ExtrudeGeometry(roundedShape(2.2, 1.72, 0.25), {
-      depth: 1.05,
-      bevelEnabled: true,
-      bevelSegments: 5,
-      steps: 1,
-      bevelSize: 0.15,
-      bevelThickness: 0.15,
-      curveSegments: 12
-    });
-    bodyGeometry.translate(0, 0, -0.525);
+    // A rounded lathed vessel replaces the old rectangular box silhouette.
+    // The profile is intentionally hand-shaped: a full belly, soft shoulder and narrow neck.
+    const vesselProfile = [
+      new THREE.Vector2(0.42, -0.86),
+      new THREE.Vector2(0.68, -0.82),
+      new THREE.Vector2(0.91, -0.65),
+      new THREE.Vector2(1.04, -0.38),
+      new THREE.Vector2(1.09, -0.05),
+      new THREE.Vector2(1.04, 0.28),
+      new THREE.Vector2(0.91, 0.53),
+      new THREE.Vector2(0.72, 0.70),
+      new THREE.Vector2(0.66, 0.82),
+      new THREE.Vector2(0.62, 0.86)
+    ];
+    const bodyGeometry = new THREE.LatheGeometry(vesselProfile, 96);
+    bodyGeometry.computeVertexNormals();
     const body = new THREE.Mesh(bodyGeometry, clay);
     body.castShadow = true;
     body.receiveShadow = true;
     group.add(body);
 
-    // A slim warm-metal seam and four feet make the object read as a crafted vessel.
-    const trimMaterial = new THREE.MeshStandardMaterial({ color: 0x9d875d, metalness: 0.62, roughness: 0.38 });
-    const lowerSeam = new THREE.Mesh(new THREE.BoxGeometry(2.02, 0.035, 0.045), trimMaterial);
-    lowerSeam.position.set(0, -0.72, 0.55);
-    group.add(lowerSeam);
-    const footGeometry = new THREE.BoxGeometry(0.32, 0.12, 0.34);
-    [[-0.78,-0.87,-0.32],[0.78,-0.87,-0.32],[-0.78,-0.87,0.32],[0.78,-0.87,0.32]].forEach(([x,y,z]) => {
-      const foot = new THREE.Mesh(footGeometry, clay);
-      foot.position.set(x,y,z);
-      foot.castShadow = true;
-      group.add(foot);
-    });
+    // Fine brass rings and a grounded ceramic foot give the vessel a crafted finish.
+    const trimMaterial = new THREE.MeshStandardMaterial({ color: 0xb99a61, metalness: 0.68, roughness: 0.3 });
+    const lowerBand = new THREE.Mesh(new THREE.TorusGeometry(0.91, 0.026, 10, 96), trimMaterial);
+    lowerBand.rotation.x = Math.PI / 2;
+    lowerBand.position.y = -0.61;
+    group.add(lowerBand);
+    const shoulderBand = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.022, 10, 96), trimMaterial);
+    shoulderBand.rotation.x = Math.PI / 2;
+    shoulderBand.position.y = 0.69;
+    group.add(shoulderBand);
+    const foot = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.48, 0.55, 0.13, 64),
+      new THREE.MeshStandardMaterial({ color: 0x173a2b, roughness: 0.52, metalness: 0.08 })
+    );
+    foot.position.y = -0.87;
+    foot.castShadow = true;
+    group.add(foot);
     group.scale.setScalar(1.18);
 
+    // The lid is a softly domed ceramic cap rather than a flat rectangular slab.
     const lid = new THREE.Mesh(
-      new THREE.BoxGeometry(2.34, 0.16, 1.2),
-      new THREE.MeshStandardMaterial({ color: 0x376a4e, roughness: 0.42, metalness: 0.12 })
+      new THREE.SphereGeometry(1, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2),
+      new THREE.MeshStandardMaterial({ color: 0x376a4e, roughness: 0.36, metalness: 0.1 })
     );
-    lid.position.set(0, 0.93, 0);
+    lid.scale.set(0.7, 0.2, 0.7);
+    lid.position.set(0, 0.82, 0);
     lid.castShadow = true;
     group.add(lid);
 
     const brass = new THREE.MeshStandardMaterial({ color: 0xc69a50, metalness: 0.72, roughness: 0.28 });
     const slotFrame = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.045, 0.2), brass);
-    slotFrame.position.set(0, 1.025, 0.04);
+    slotFrame.position.set(0, 1.015, 0.04);
     group.add(slotFrame);
     const slot = new THREE.Mesh(
       new THREE.BoxGeometry(0.57, 0.025, 0.12),
       new THREE.MeshStandardMaterial({ color: 0x251812, roughness: 0.42 })
     );
-    slot.position.set(0, 1.051, 0.045);
+    slot.position.set(0, 1.041, 0.045);
     group.add(slot);
 
     const faceTexture = makeFrontTexture();
     const face = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.78, 1.38),
-      new THREE.MeshStandardMaterial({ map: faceTexture, transparent: true, roughness: 0.8, metalness: 0.04 })
+      new THREE.PlaneGeometry(1.48, 1.24),
+      new THREE.MeshStandardMaterial({ map: faceTexture, transparent: true, roughness: 0.78, metalness: 0.04 })
     );
-    face.position.set(0, -0.015, 0.68);
+    face.position.set(0, -0.015, 1.015);
     group.add(face);
 
-    // Brass corner studs add a tactile, crafted finish.
-    const studGeo = new THREE.SphereGeometry(0.035, 16, 12);
-    [[-0.91,0.62],[0.91,0.62],[-0.91,-0.62],[0.91,-0.62]].forEach(([x,y]) => {
+    // Small brass studs frame the medallion without restoring a box-like silhouette.
+    const studGeo = new THREE.SphereGeometry(0.032, 16, 12);
+    [[-0.69,0.52],[0.69,0.52],[-0.69,-0.52],[0.69,-0.52]].forEach(([x,y]) => {
       const stud = new THREE.Mesh(studGeo, brass);
-      stud.position.set(x, y, 0.69);
+      stud.position.set(x, y, 0.79);
       group.add(stud);
     });
 
