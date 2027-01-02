@@ -330,14 +330,14 @@ export default function App() {
       <h3>{k.name}</h3><div className="card-progress"><span style={{width: `${pct(k)}%`}}/></div>
       <div className="card-numbers"><strong>{money(k.saved)}</strong><span>{pct(k)}%</span></div>
       <p className="card-target">{t.target}: {money(k.target)}</p>
-      <div className="card-actions"><button onClick={() => openDrop(k)}><ArrowDownToLine size={15}/>{t.drop}</button><button className="more-button" onClick={() => {setSelected(k);setModal('break');}}>{t.break}</button></div>
+      <div className="card-actions"><button onClick={() => openDrop(k)}><ArrowDownToLine size={15}/>{t.drop}</button><button className="more-button" onClick={() => {setSelected(k);setBreakAmount('');setModal('break');}}>{t.break}</button></div>
     </article>)}</section> : <div className="empty-state"><div className="empty-symbol">◇</div><h3>{t.empty}</h3><p>{t.emptySub}</p><button className="primary-button" onClick={startCreate}><Plus size={17}/>{t.create}</button></div>}
 
     <section className="lower-grid">
       <div className="activity-panel">
         <div className="section-head compact-head"><div><p className="eyebrow">YOUR JOURNEY</p><h2>{t.activity}</h2></div><span className="activity-count">{activity.length} updates</span></div>
         <div className="activity-list">
-          {activity.length ? activity.map(a => <div className="activity-row" key={a.id}><span className="activity-icon">{a.type === 'deposit' ? <ArrowDownToLine size={16}/> : <Check size={16}/>}</span><div className="activity-detail"><strong>{a.type === 'deposit' ? 'Money dropped in' : 'Kolo closed'}</strong><span>{a.label} · {new Date(a.createdAt).toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}</span></div><b>{money(a.amount)}</b></div>) : <p className="muted">{t.noActivity}</p>}
+          {activity.length ? activity.map(a => <div className="activity-row" key={a.id}><span className="activity-icon">{a.type === 'deposit' ? <ArrowDownToLine size={16}/> : a.type === 'withdrawal' ? <ArrowUpRight size={16}/> : <Check size={16}/>}</span><div className="activity-detail"><strong>{a.type === 'deposit' ? 'Money dropped in' : a.type === 'withdrawal' ? 'Money removed' : 'Kolo closed'}</strong><span>{a.label} · {new Date(a.createdAt).toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}</span></div><b>{money(a.amount)}</b></div>) : <p className="muted">{t.noActivity}</p>}
         </div>
       </div>
       <aside className="voice-panel"><div className="voice-orbit"><Mic size={24}/></div><p className="eyebrow">SPEAK YOUR WAY</p><h2>{t.voice}</h2><p>{t.voiceHint}</p><button className={`voice-button voice-${voiceState}`} onClick={startVoice} disabled={voiceState === 'listening'}><Mic size={16}/>{voiceState === 'listening' ? 'Listening…' : voiceState === 'heard' ? 'Speak again' : 'Start speaking'}</button><div className={`voice-feedback ${voiceState}`} aria-live="polite">{voiceState === 'listening' ? 'I’m listening. Say what you want to do.' : voiceText ? `I heard: “${voiceText}”` : 'Try: “Save for school fees”, “Add 5000 to Rent”, or “Show my savings.”'}</div></aside>
