@@ -1,15 +1,8 @@
 const STORAGE_KEY = 'kolo.demo.v1';
 
-const seed = () => ({
-  kolos: [
-    { id: 'rent-001', name: 'New apartment', category: 'Rent', target: 350000, saved: 125000, createdAt: Date.now() - 86400000 * 8, status: 'active' },
-    { id: 'school-002', name: 'Next semester', category: 'School fees', target: 220000, saved: 80000, createdAt: Date.now() - 86400000 * 3, status: 'active' }
-  ],
-  activity: [
-    { id: 'a1', type: 'deposit', amount: 25000, label: 'New apartment', createdAt: Date.now() - 3600000 },
-    { id: 'a2', type: 'deposit', amount: 10000, label: 'Next semester', createdAt: Date.now() - 86400000 }
-  ]
-});
+// New browser profiles start with an empty savings space.
+// Demo figures should never appear as if they belong to a real user.
+const seed = () => ({ kolos: [], activity: [] });
 
 function read() {
   try {
