@@ -37,6 +37,11 @@ export default function App() {
   const activeKolos = kolos.filter(k => k.status === 'active');
   const current = selected ? (kolos.find(k => k.id === selected.id && k.status === 'active') || activeKolos[0]) : activeKolos[0];
   useEffect(() => {
+    // Do not overwrite the remembered Kolo while the provider is still
+    // loading saved data from localStorage. An empty pre-load list is not
+    // evidence that the previously selected Kolo no longer exists.
+    if (!ready) return;
+
     if (selected?.id && kolos.some(k => k.id === selected.id && k.status === 'active')) {
       localStorage.setItem('kolo.selected.id', selected.id);
     } else if (selected?.id) {
@@ -51,7 +56,7 @@ export default function App() {
     } else {
       localStorage.removeItem('kolo.selected.id');
     }
-  }, [selected?.id, kolos, current?.id]);
+  }, [ready, selected?.id, kolos, current?.id]);
   const pct = k => Math.min(100, Math.round(k.saved / Math.max(k.target, 1) * 100));
   const notify = message => { setToast(message); window.setTimeout(() => setToast(''), 3200); };
 
