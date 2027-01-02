@@ -197,10 +197,37 @@ export default function App() {
       <a className="brand" href="#" onClick={e => e.preventDefault()}><span className="brand-mark">K</span><span>kolo<span className="brand-dot">.</span></span></a>
       <div className="top-actions">
         <button className="theme-toggle" onClick={() => setTheme(value => value === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>{theme === 'dark' ? '☼' : '◐'}</button><button className="language-pill" onClick={() => setShowLanguage(true)}>{languages.find(l => l.id === language)?.native || 'English'} <ChevronRight size={14}/></button>
-        <span className="avatar">{(profileName.trim()[0] || 'K').toUpperCase()}</span>
+        <button type="button" className="avatar" onClick={() => { setProfileDraft(profileName); setTab('profile'); setModal(''); }} aria-label="Open profile">{(profileName.trim()[0] || 'K').toUpperCase()}</button>
       </div>
     </header>
 
+    {tab === 'profile' && <section className="profile-screen">
+      <div className="profile-screen-heading">
+        <p className="eyebrow">YOUR KOLO SPACE</p>
+        <h1>Your profile<span className="accent-period">.</span></h1>
+        <p className="muted">Make your Kolo experience feel like home.</p>
+      </div>
+      <div className="profile-panel">
+        <div className="profile-identity">
+          <div className="profile-avatar-large">{(profileName.trim()[0] || 'K').toUpperCase()}</div>
+          <div><h2>{profileName.trim() || 'Your Kolo profile'}</h2><p>Local demo profile · This device only</p></div>
+        </div>
+        <form className="form-stack profile-form" onSubmit={e => { e.preventDefault(); const value = profileDraft.trim(); localStorage.setItem('kolo.profile.name', value); setProfileName(value); notify('Profile name saved on this device.'); }}>
+          <label>Display name<input value={profileDraft} onChange={e => setProfileDraft(e.target.value)} placeholder="What should Kolo call you?" maxLength={40}/></label>
+          <label>Preferred language
+            <div className="choice-grid">{languages.map(l => <button type="button" className={language === l.id ? 'selected' : ''} key={l.id} onClick={() => chooseLanguage(l.id)}>{l.native}<small>{l.label}</small></button>)}</div>
+          </label>
+          <button className="primary-button full-button" type="submit">Save profile <Check size={16}/></button>
+        </form>
+        <div className="profile-note"><Sparkles size={16}/><p>This is a demo profile stored in this browser. It is not a secure account and does not sync across devices. Secure sign-in and cloud profiles belong to a later backend phase.</p></div>
+        <div className="profile-data-panel">
+          <div><h3>Demo savings data</h3><p>Old savings can remain in this browser from earlier testing. Resetting clears this browser's Kolo demo goals and activity only.</p></div>
+          <button type="button" className="profile-reset-button" onClick={() => { if (window.confirm('Clear all Kolo demo goals and activity saved in this browser? This cannot be undone.')) { localStorage.removeItem('kolo.demo.v1'); window.location.reload(); } }}>Reset demo savings</button>
+        </div>
+      </div>
+    </section>}
+
+    {tab !== 'profile' && <>
     <section className="welcome-row">
       <div><p className="eyebrow">{t.hello}{profileName ? `, ${profileName}` : ''} <span className="sun">✳</span></p><h1>{t.tagline}</h1><p className="muted">A little discipline today. A softer landing tomorrow.</p></div>
       <div className="demo-tag"><span className="live-dot"/>{t.demo}</div>
@@ -249,12 +276,10 @@ export default function App() {
     </section>
 
     <nav className="bottom-nav" aria-label="Main navigation">
-      {[['home',Home,t.home],['circles',Users,t.circles],['gifts',Gift,t.gifts],['profile',UserRound,t.profile]].map(([id,Icon,label]) => <button key={id} className={tab === id ? 'active' : ''} onClick={() => {setTab(id); if(id === 'profile') openProfile(); else if(id !== 'home') notify(id === 'circles' ? t.circlesSub : t.giftsSub);}}><Icon size={19}/><span>{label}</span></button>)}
+      {[['home',Home,t.home],['circles',Users,t.circles],['gifts',Gift,t.gifts],['profile',UserRound,t.profile]].map(([id,Icon,label]) => <button key={id} className={tab === id ? 'active' : ''} onClick={() => {setTab(id); if(id === 'profile') { setProfileDraft(profileName); setModal(''); } else if(id !== 'home') notify(id === 'circles' ? t.circlesSub : t.giftsSub);}}><Icon size={19}/><span>{label}</span></button>)}
     </nav>
 
     {showLanguage && <div className="modal-backdrop"><section className="modal language-modal"><div className="language-kolo"><KoloBox compact/></div><p className="eyebrow">WELCOME TO KOLO</p><h2>{t.chooseLanguage}</h2><p className="muted">Pick the language that feels like home.</p><div className="language-options">{languages.map(l => <button key={l.id} className={language === l.id ? 'chosen' : ''} onClick={() => chooseLanguage(l.id)}><span>{l.native}</span><small>{l.label}</small>{language === l.id && <Check size={17}/>}</button>)}</div><button className="primary-button full-button" onClick={() => {if(!language) chooseLanguage('en');setShowLanguage(false);}}>{t.continue}<ChevronRight size={17}/></button></section></div>}
-
-    {modal === 'profile' && <Modal title="Your profile" onClose={() => setModal('')}><p className="muted modal-sub">Personalise your Kolo experience. This profile is currently saved on this device only; it is not an account or sign-in.</p><form className="form-stack" onSubmit={e => {e.preventDefault();const value=profileDraft.trim();localStorage.setItem('kolo.profile.name',value);setProfileName(value);setModal('');notify('Profile name saved on this device.');}}><label>Display name<input value={profileDraft} onChange={e => setProfileDraft(e.target.value)} placeholder="What should Kolo call you?" maxLength={40}/></label><label>Preferred language<div className="choice-grid">{languages.map(l => <button type="button" className={language === l.id ? 'selected' : ''} key={l.id} onClick={() => chooseLanguage(l.id)}>{l.native}</button>)}</div></label><button className="primary-button full-button" type="submit">Save profile <Check size={16}/></button></form><p className="account-warning"><Sparkles size={15}/>Demo profile only. Secure sign-in and cloud-synced profiles will come with the backend.</p></Modal>}
 
     {modal === 'voice-destination' && <Modal title="Choose a Kolo" onClose={() => {setModal('');setPendingVoiceAmount(null);}}><p className="muted modal-sub">Where should I prepare the {money(pendingVoiceAmount || 0)} deposit?</p><div className="choice-grid">{activeKolos.map(k => <button type="button" key={k.id} onClick={() => {setSelected(k);setAmount(String(pendingVoiceAmount || 5000));setPendingVoiceAmount(null);setModal('drop');notify('Deposit prepared. Review and confirm it on screen.');}}>{k.name}</button>)}</div></Modal>}
 
@@ -275,6 +300,8 @@ export default function App() {
     {modal === 'broken' && breakResult && <div className="modal-backdrop celebration-backdrop"><section className="modal break-success" role="dialog" aria-modal="true" aria-labelledby="break-success-title"><div className="celebration-burst" aria-hidden="true">✦　✧　✦</div><div className="success-emblem"><Check size={34}/></div><p className="eyebrow">A KOLO CHAPTER COMPLETE</p><h2 id="break-success-title">You did it. 🎉</h2><p className="muted">You’ve opened <strong>{breakResult.name}</strong>.</p><div className="released-amount">{money(breakResult.amount)}</div><p className="break-demo-note">In this prototype, the Kolo is marked as opened. No real money has moved.</p><button className="primary-button full-button" onClick={() => {setModal('');setBreakResult(null);setBoxState('idle');}}>Back to my Kolos <ChevronRight size={17}/></button></section></div>}
 
     {toast && <div className="toast"><span className="toast-check"><Check size={15}/></span>{toast}<button onClick={() => setToast('')}><X size={15}/></button></div>}
+    </>}
+
     <footer className="footer"><span>kolo<span className="brand-dot">.</span></span><span>Made with care, rooted in culture.</span><span>Prototype 0.1</span></footer>
   </main>;
 }
