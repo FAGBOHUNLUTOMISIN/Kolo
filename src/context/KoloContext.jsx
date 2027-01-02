@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { fetchKolos, createKolo as createKoloService, recordDeposit, breakKolo as breakKoloService } from '../services/koloService';
+import { fetchKolos, createKolo as createKoloService, recordDeposit, breakKolo as breakKoloService, resetDemoData as resetDemoDataService } from '../services/koloService';
 
 const KoloContext = createContext(null);
 export function KoloProvider({ children }) {
@@ -12,8 +12,9 @@ export function KoloProvider({ children }) {
   const createKolo = async (input) => { const next = await createKoloService(input); setData(next); return next.created; };
   const deposit = async (id, amount) => setData(await recordDeposit(id, amount));
   const breakKolo = async (id) => setData(await breakKoloService(id));
+  const resetDemoData = () => setData(resetDemoDataService());
 
-  return <KoloContext.Provider value={{ ...data, language, chooseLanguage, createKolo, deposit, breakKolo, ready }}>
+  return <KoloContext.Provider value={{ ...data, language, chooseLanguage, createKolo, deposit, breakKolo, resetDemoData, ready }}>
     {children}
   </KoloContext.Provider>;
 }
