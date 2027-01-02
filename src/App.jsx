@@ -250,7 +250,7 @@ export default function App() {
     };
     try { rec.start(); } catch { setVoiceState('error'); notify('Voice input could not start. Please try again.'); }
   };
-  if (!ready) return <div className="loading-screen"><KoloBox/><span>Preparing your Kolo…</span></div>;
+  if (!ready && !showWelcome) return <div className="loading-screen"><KoloBox/><span>Preparing your Kolo…</span></div>;
 
   return <main className={`app-shell theme-${theme}`}>
     <header className="topbar">
