@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowDownToLine, ArrowUpRight, Plus, Mic, Home, Users, Gift, UserRound, ChevronRight, X, Sparkles, WalletCards, Check, Volume2 } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpRight, Plus, Mic, Home, Users, Gift, UserRound, ChevronRight, X, Sparkles, WalletCards, Check, Volume2, Copy, Wifi } from 'lucide-react';
 import { useKolo } from './context/KoloContext';
 import { languages, translations } from './translations/translations';
 import KoloBox from './components/KoloBox';
@@ -26,6 +26,7 @@ export default function App() {
   const [breakResult, setBreakResult] = useState(null);
   const [pendingVoiceAmount, setPendingVoiceAmount] = useState(null);
   const [theme, setTheme] = useState('dark');
+  const [accountCopied, setAccountCopied] = useState(false);
   const t = translations[language || 'en'];
   const activeKolos = kolos.filter(k => k.status === 'active');
   const current = selected ? (kolos.find(k => k.id === selected.id) || activeKolos[0]) : activeKolos[0];
@@ -33,6 +34,16 @@ export default function App() {
   const notify = message => { setToast(message); window.setTimeout(() => setToast(''), 3200); };
 
   const startCreate = () => { setName(''); setCategory('Rent'); setTarget('100000'); setModal('create'); };
+  const copyDemoAccount = async () => {
+    try {
+      await navigator.clipboard.writeText('0123456789');
+      setAccountCopied(true);
+      notify('Demo account number copied.');
+      window.setTimeout(() => setAccountCopied(false), 1800);
+    } catch {
+      notify('Copy is unavailable in this browser. You can select the number manually.');
+    }
+  };
   const saveKolo = async e => {
     e.preventDefault();
     if (!name.trim() || Number(target) <= 0) return;
@@ -244,7 +255,15 @@ export default function App() {
 
     {modal === 'create' && <Modal title={t.newTitle} onClose={() => setModal('')}><p className="muted modal-sub">{t.newSub}</p><form onSubmit={saveKolo} className="form-stack"><label>{t.name}<input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. My first rent" required/></label><label>Choose a purpose<div className="choice-grid">{suggestions.map(s => <button type="button" className={category === s ? 'selected' : ''} onClick={() => {setCategory(s);if(!name) setName(s);}} key={s}>{s}</button>)}</div></label><label>{t.goal}<div className="money-input"><span>₦</span><input type="number" min="1" value={target} onChange={e => setTarget(e.target.value)} required/></div></label><button className="primary-button full-button" type="submit">{t.createNow}<ArrowUpRight size={17}/></button></form></Modal>}
 
-    {modal === 'drop' && current && <Modal title={t.dropTitle} onClose={() => setModal('')}><p className="muted modal-sub">Destination: <strong>{current.name}</strong></p><div className="account-card"><div className="account-card-top"><span>{t.mockAccount}</span><span className="mock-stamp">DEMO ONLY</span></div><strong className="account-number">012 345 6789</strong><div className="account-meta"><span>{t.accountName}</span><b>{t.bank}</b></div></div><p className="account-warning"><Sparkles size={15}/>{t.accountNote}</p><label className="amount-label">{t.amount}<div className="money-input"><span>₦</span><input type="number" min="1" value={amount} onChange={e => setAmount(e.target.value)}/></div></label><button className="primary-button full-button" onClick={simulate} disabled={busy}><ArrowDownToLine size={17}/>{busy ? 'Saving…' : t.simulate}</button></Modal>}
+    {modal === 'drop' && current && <Modal title={t.dropTitle} onClose={() => setModal('')}><p className="muted modal-sub">Destination: <strong>{current.name}</strong></p><div className="account-card" aria-label="Illustrative Kolo virtual account card">
+      <div className="account-card-top"><span className="account-brand"><span className="account-brand-mark">K</span> kolo<span className="account-brand-dot">.</span></span><span className="mock-stamp">DEMO ACCOUNT</span></div>
+      <div className="account-card-mid"><span className="account-chip" aria-hidden="true"><i/><i/><i/><i/></span><Wifi size={22} className="account-contactless" aria-label="Contactless-style symbol"/></div>
+      <span className="account-number-label">VIRTUAL ACCOUNT NUMBER</span>
+      <strong className="account-number">0123 456 789</strong>
+      <div className="account-meta"><span><small>ACCOUNT NAME</small><b>{t.accountName}</b></span><span className="account-provider"><small>PROVIDER</small><b>{t.bank}</b></span></div>
+      <button type="button" className="account-copy" onClick={copyDemoAccount}><Copy size={14}/>{accountCopied ? 'Copied' : 'Copy account number'}</button>
+      <span className="account-card-glow" aria-hidden="true"/>
+    </div><p className="account-warning"><Sparkles size={15}/>{t.accountNote}</p><label className="amount-label">{t.amount}<div className="money-input"><span>₦</span><input type="number" min="1" value={amount} onChange={e => setAmount(e.target.value)}/></div></label><button className="primary-button full-button" onClick={simulate} disabled={busy}><ArrowDownToLine size={17}/>{busy ? 'Saving…' : t.simulate}</button></Modal>}
 
     {modal === 'break' && current && <Modal title={t.breakTitle} onClose={() => setModal('')}><div className="break-preview"><KoloBox compact state="break"/><p>{money(current.saved)} currently saved in <strong>{current.name}</strong></p></div><p className="muted modal-sub">{t.breakNote}</p><button className="danger-button full-button" onClick={doBreak} disabled={busy}>{busy ? 'Opening…' : t.confirmBreak}</button><button className="plain-button full-button" onClick={() => setModal('')}>{t.cancel}</button></Modal>}
 
