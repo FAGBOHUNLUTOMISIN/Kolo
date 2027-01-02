@@ -25,6 +25,7 @@ export default function App() {
   const [voiceState, setVoiceState] = useState('idle');
   const [busy, setBusy] = useState(false);
   const [breakResult, setBreakResult] = useState(null);
+  const [depositResult, setDepositResult] = useState(null);
   const [pendingVoiceAmount, setPendingVoiceAmount] = useState(null);
   const [theme, setTheme] = useState(() => localStorage.getItem('kolo.profile.theme') || 'dark');
   const [accountCopied, setAccountCopied] = useState(false);
@@ -64,9 +65,9 @@ export default function App() {
     setBusy(true);
     try {
       await deposit(current.id, value);
-      setModal('');
+      setDepositResult({ name: current.name, amount: value });
+      setModal('deposit-success');
       setBoxState('deposit');
-      notify(`${money(value)} added to ${current.name}.`);
       window.setTimeout(() => setBoxState('idle'), 1500);
     } catch (error) { notify(error.message || 'The demo deposit could not be saved.'); }
     finally { setBusy(false); }
@@ -317,7 +318,7 @@ export default function App() {
 
     {modal === 'create' && <Modal title={t.newTitle} onClose={() => setModal('')}><p className="muted modal-sub">{t.newSub}</p><form onSubmit={saveKolo} className="form-stack"><label>{t.name}<input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. My first rent" required/></label><label>Choose a purpose<div className="choice-grid">{suggestions.map(s => <button type="button" className={category === s ? 'selected' : ''} onClick={() => {setCategory(s);if(!name) setName(s);}} key={s}>{s}</button>)}</div></label><label>{t.goal}<div className="money-input"><span>₦</span><input type="number" min="1" value={target} onChange={e => setTarget(e.target.value)} required/></div></label><button className="primary-button full-button" type="submit">{t.createNow}<ArrowUpRight size={17}/></button></form></Modal>}
 
-    {modal === 'drop' && current && <Modal title={t.dropTitle} onClose={() => setModal('')}><p className="muted modal-sub">Destination: <strong>{current.name}</strong></p><div className="account-card" aria-label="Illustrative Kolo virtual account card">
+    {modal === 'drop' && current && <Modal title={t.dropTitle} onClose={() => {setModal('');setTab('home');}}><p className="muted modal-sub">Destination: <strong>{current.name}</strong></p><div className="account-card" aria-label="Illustrative Kolo virtual account card">
       <div className="account-card-top"><span className="account-brand"><span className="account-brand-mark">K</span> kolo</span><span className="mock-stamp">DEMO ACCOUNT</span></div>
       <div className="account-card-mid"><span className="account-chip" aria-hidden="true"><i/><i/><i/><i/></span><Wifi size={22} className="account-contactless" aria-label="Contactless-style symbol"/></div>
       <span className="account-number-label">VIRTUAL ACCOUNT NUMBER</span>
@@ -326,6 +327,8 @@ export default function App() {
       <button type="button" className="account-copy" onClick={copyDemoAccount}><Copy size={14}/>{accountCopied ? 'Copied' : 'Copy account number'}</button>
       <span className="account-card-glow" aria-hidden="true"/>
     </div><p className="account-warning"><Sparkles size={15}/>{t.accountNote}</p><label className="amount-label">{t.amount}<div className="money-input"><span>₦</span><input type="number" min="1" value={amount} onChange={e => setAmount(e.target.value)}/></div></label><button className="primary-button full-button" onClick={simulate} disabled={busy}><ArrowDownToLine size={17}/>{busy ? 'Saving…' : t.simulate}</button></Modal>}
+
+    {modal === 'deposit-success' && depositResult && <div className="modal-backdrop"><section className="modal deposit-success" role="dialog" aria-modal="true" aria-labelledby="deposit-success-title"><div className="deposit-success-icon" aria-hidden="true"><Check size={34}/></div><p className="eyebrow">DEMO DEPOSIT CONFIRMED</p><h2 id="deposit-success-title">It’s in your Kolo.</h2><p className="muted">Your simulated deposit was added to <strong>{depositResult.name}</strong>.</p><div className="deposit-success-amount">{money(depositResult.amount)}</div><p className="deposit-success-note">This is a prototype confirmation. No real money has moved.</p><button className="primary-button full-button" onClick={() => {setModal('');setDepositResult(null);setBoxState('idle');setTab('home');}}>Back to Kolo <ChevronRight size={17}/></button></section></div>}
 
     {modal === 'break' && current && <Modal title={t.breakTitle} onClose={() => setModal('')}><div className="break-preview"><KoloBox compact state="break"/><p>{money(current.saved)} currently saved in <strong>{current.name}</strong></p></div><p className="muted modal-sub">{t.breakNote}</p><button className="danger-button full-button" onClick={doBreak} disabled={busy}>{busy ? 'Opening…' : t.confirmBreak}</button><button className="plain-button full-button" onClick={() => setModal('')}>{t.cancel}</button></Modal>}
 
