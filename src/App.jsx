@@ -10,7 +10,7 @@ const suggestions = ['Rent', 'School fees', 'Emergency', 'December'];
 
 export default function App() {
   const { kolos, activity, language, chooseLanguage, createKolo, deposit, withdraw, breakKolo, resetDemoData, ready } = useKolo();
-  const [showWelcome, setShowWelcome] = useState(() => localStorage.getItem('kolo.welcome.seen') !== 'yes');
+  const [showWelcome, setShowWelcome] = useState(() => sessionStorage.getItem('kolo.welcome.seen.session') !== 'yes');
   const [showLanguage, setShowLanguage] = useState(!language);
   const [modal, setModal] = useState('');
   const [selected, setSelected] = useState(() => { const id = localStorage.getItem('kolo.selected.id'); return id ? { id } : null; });
@@ -364,7 +364,7 @@ export default function App() {
           <span className="welcome-word welcome-word-three">Kolo<span className="welcome-title-period">.</span></span>
         </h1>
         <p className="welcome-minimal-subtitle">Little by little, it grows.</p>
-        <button type="button" className="welcome-enter-button welcome-enter-minimal" onClick={() => {if(!language) chooseLanguage('en');localStorage.setItem('kolo.welcome.seen','yes');setShowWelcome(false);setShowLanguage(false);}}>Enter Kolo <ChevronRight size={19}/></button>
+        <button type="button" className="welcome-enter-button welcome-enter-minimal" onClick={() => {if(!language) chooseLanguage('en');sessionStorage.setItem('kolo.welcome.seen.session','yes');setShowWelcome(false);setShowLanguage(false);}}>Enter Kolo <ChevronRight size={19}/></button>
       </div>
       <span className="welcome-watermark" aria-hidden="true">KOLO</span>
       <div className="welcome-minimal-foot"><span>ROOTED IN CULTURE</span><span>MADE FOR TOMORROW</span></div>
