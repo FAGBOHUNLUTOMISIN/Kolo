@@ -890,3 +890,30 @@ button:focus-visible,input:focus-visible{outline:2px solid #b5e66b;outline-offse
 
 /* Light-mode brand wordmark: keep the name beside the K mark bright. */
 .theme-light .topbar .brand{color:#f4fff6;text-shadow:0 1px 8px rgba(0,0,0,.42)}
+
+
+/* Stronger text contrast over the cultural backdrop in both appearance modes. */
+.app-shell .section-head h2{color:#f4f8f1;text-shadow:0 2px 12px rgba(0,0,0,.48)}
+.app-shell .section-head h2 em{color:#a9e2b8;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.app-shell .section-head .eyebrow{color:#b5d8bd;text-shadow:0 1px 7px rgba(0,0,0,.5)}
+.break-destination-form{margin-top:14px}
+.break-destination-form label{display:flex;flex-direction:column;gap:8px;color:var(--text,#eaf2e9);font-size:12px;font-weight:700}
+.break-destination-form input,.break-destination-form select{width:100%;min-height:44px;padding:11px 12px;border:1px solid rgba(125,174,137,.38);border-radius:9px;background:#102319;color:#f3f8f1;font:inherit}
+.break-destination-form input::placeholder{color:#91a695}
+.break-lookup-note{display:flex;align-items:flex-start;gap:8px;margin:5px 0 8px;color:#8da393;font-size:10px;line-height:1.6}
+.break-lookup-note svg{flex-shrink:0;color:#6bc995;margin-top:1px}
+.break-transfer-summary{display:grid;gap:7px;padding:17px;margin:12px 0;border:1px solid rgba(112,174,128,.28);border-radius:12px;background:rgba(25,65,39,.14)}
+.break-transfer-summary span,.break-receipt span{margin-top:6px;color:#8ca292;font-size:9px;font-weight:800;letter-spacing:1.1px}
+.break-transfer-summary strong{color:var(--text,#eff6ed);font-size:14px}
+.break-transfer-summary b{margin:3px 0 7px;color:#77d9a2;font-size:25px}
+.break-transfer-summary p{margin:0;color:#a6b9a9;font-size:11px}
+.break-receipt{display:grid;grid-template-columns:1fr;gap:5px;text-align:left;margin:15px 0;padding:15px;border:1px solid rgba(112,174,128,.25);border-radius:11px;background:rgba(20,53,32,.12)}
+.break-receipt strong{color:#e9f4e9;font-size:12px;overflow-wrap:anywhere}
+.break-receipt .break-receipt-status{color:#7cdaa2;font-size:10px}
+.theme-light .break-destination-form label{color:#243b2b}
+.theme-light .break-destination-form input,.theme-light .break-destination-form select{background:#f7fbf6;color:#203629;border-color:#b7cfbb}
+.theme-light .break-destination-form input::placeholder{color:#748b78}
+.theme-light .break-transfer-summary strong{color:#203629}
+.theme-light .break-transfer-summary p{color:#617767}
+.theme-light .break-receipt strong{color:#203629}
+@media(max-width:480px){.break-transfer-summary{padding:13px}.break-destination-form input,.break-destination-form select{font-size:16px}}
