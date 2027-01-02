@@ -834,3 +834,17 @@ button:focus-visible,input:focus-visible{outline:2px solid #b5e66b;outline-offse
 .theme-light .welcome-row h1{color:#f1f6ef}
 .theme-light .welcome-row .eyebrow{color:#a8dfb5}
 .theme-light .welcome-row .muted{color:#c4d2c6}
+
+
+/* Clear, medium-sized success state after a simulated deposit is confirmed. */
+.deposit-success{width:min(100%,460px);padding:32px;text-align:center;border:1px solid rgba(65,151,91,.24);border-radius:16px;background:linear-gradient(155deg,#fffdf8,#f2f8f0);box-shadow:0 24px 80px rgba(0,0,0,.28)}
+.deposit-success .deposit-success-icon{width:76px;height:76px;margin:2px auto 18px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#2d9b5a,#187442);color:#fff;box-shadow:0 10px 25px rgba(31,132,72,.22),0 0 0 8px rgba(52,153,87,.10)}
+.deposit-success .eyebrow{margin-bottom:9px;color:#287447;letter-spacing:1.5px}
+.deposit-success h2{margin:0 0 9px;font-size:clamp(25px,5vw,30px);color:#183b27}
+.deposit-success>.muted{margin:0 auto;max-width:330px;color:#607366;font-size:13px}
+.deposit-success-amount{margin:20px 0 12px;padding:15px 12px;border:1px solid #d6e8d8;border-radius:11px;background:#edf7ed;color:#1e6138;font-size:clamp(25px,6vw,32px);font-weight:800;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
+.deposit-success-note{margin:0;color:#758579;font-size:10px;line-height:1.6}
+.deposit-success .primary-button{margin-top:22px;background:#267747;border-radius:8px;padding:14px 18px;font-size:13px}
+.deposit-success .primary-button:hover{background:#185d35}
+@media(max-width:480px){.deposit-success{padding:27px 21px;border-radius:14px}.deposit-success .deposit-success-icon{width:70px;height:70px}}
+.theme-light .deposit-success{background:linear-gradient(155deg,#fff,#f2f8f0)}
