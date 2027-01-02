@@ -10,6 +10,7 @@ const suggestions = ['Rent', 'School fees', 'Emergency', 'December'];
 
 export default function App() {
   const { kolos, activity, language, chooseLanguage, createKolo, deposit, breakKolo, resetDemoData, ready } = useKolo();
+  const [showWelcome, setShowWelcome] = useState(() => localStorage.getItem('kolo.welcome.seen') !== 'yes');
   const [showLanguage, setShowLanguage] = useState(!language);
   const [modal, setModal] = useState('');
   const [selected, setSelected] = useState(null);
@@ -294,7 +295,23 @@ export default function App() {
 
 
 
-    {showLanguage && <div className="modal-backdrop"><section className="modal language-modal"><div className="language-kolo"><KoloBox compact/></div><p className="eyebrow">WELCOME TO KOLO</p><h2>{t.chooseLanguage}</h2><p className="muted">Pick the language that feels like home.</p><div className="language-options">{languages.map(l => <button key={l.id} className={language === l.id ? 'chosen' : ''} onClick={() => chooseLanguage(l.id)}><span>{l.native}</span><small>{l.label}</small>{language === l.id && <Check size={17}/>}</button>)}</div><button className="primary-button full-button" onClick={() => {if(!language) chooseLanguage('en');setShowLanguage(false);}}>{t.continue}<ChevronRight size={17}/></button></section></div>}
+    {showWelcome && <div className="welcome-screen" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+      <div className="welcome-screen-top"><a className="welcome-brand" href="#" onClick={e => e.preventDefault()}><span className="brand-mark">K</span><span>kolo<span className="brand-dot">.</span></span></a><span className="welcome-edition">A NIGERIAN SAVINGS EXPERIENCE</span></div>
+      <div className="welcome-screen-main">
+        <div className="welcome-copy">
+          <p className="welcome-kicker"><span/> MADE OF HOME. BUILT FOR TOMORROW.</p>
+          <h1 id="welcome-title">Small beginnings.<br/><em>Beautiful futures.</em></h1>
+          <p className="welcome-description">Give the things that matter a place of their own. Save with purpose, one Kolo at a time.</p>
+          <div className="welcome-language-block"><span className="welcome-language-label">CHOOSE YOUR LANGUAGE</span><div className="welcome-language-options">{languages.map(l => <button type="button" key={l.id} className={language === l.id ? 'chosen' : ''} onClick={() => chooseLanguage(l.id)}><strong>{l.native}</strong><small>{l.label}</small>{language === l.id && <Check size={15}/>}</button>)}</div></div>
+          <button type="button" className="welcome-enter-button" onClick={() => {if(!language) chooseLanguage('en');localStorage.setItem('kolo.welcome.seen','yes');setShowWelcome(false);setShowLanguage(false);}}>Enter Kolo <ChevronRight size={19}/></button>
+          <p className="welcome-signature">Akọjọpọ Kere <span>·</span> Little by little, it grows.</p>
+        </div>
+        <div className="welcome-art"><div className="welcome-art-glow"/><div className="welcome-art-frame"><KoloBox compact/></div><span className="welcome-art-index">01 — YOUR SAVINGS, YOUR PURPOSE</span><span className="welcome-art-note">ROOTED IN CULTURE. MADE FOR WHAT’S NEXT.</span></div>
+      </div>
+      <div className="welcome-screen-foot"><span>ROOTED IN NIGERIAN CULTURE</span><span>MADE FOR YOUR TOMORROW <span className="welcome-foot-star">✳</span></span></div>
+    </div>}
+
+    {showLanguage && !showWelcome && <div className="modal-backdrop"><section className="modal language-modal"><div className="language-kolo"><KoloBox compact/></div><p className="eyebrow">WELCOME TO KOLO</p><h2>{t.chooseLanguage}</h2><p className="muted">Pick the language that feels like home.</p><div className="language-options">{languages.map(l => <button key={l.id} className={language === l.id ? 'chosen' : ''} onClick={() => chooseLanguage(l.id)}><span>{l.native}</span><small>{l.label}</small>{language === l.id && <Check size={17}/>}</button>)}</div><button className="primary-button full-button" onClick={() => {if(!language) chooseLanguage('en');setShowLanguage(false);}}>{t.continue}<ChevronRight size={17}/></button></section></div>}
 
     {modal === 'voice-destination' && <Modal title="Choose a Kolo" onClose={() => {setModal('');setPendingVoiceAmount(null);}}><p className="muted modal-sub">Where should I prepare the {money(pendingVoiceAmount || 0)} deposit?</p><div className="choice-grid">{activeKolos.map(k => <button type="button" key={k.id} onClick={() => {setSelected(k);setAmount(String(pendingVoiceAmount || 5000));setPendingVoiceAmount(null);setModal('drop');notify('Deposit prepared. Review and confirm it on screen.');}}>{k.name}</button>)}</div></Modal>}
 
