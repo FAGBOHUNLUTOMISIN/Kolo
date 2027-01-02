@@ -80,6 +80,50 @@ function makeFrontTexture() {
   return texture;
 }
 
+function makeBanknoteTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 768;
+  canvas.height = 420;
+  const ctx = canvas.getContext('2d');
+  const gradient = ctx.createLinearGradient(0, 0, 768, 420);
+  gradient.addColorStop(0, '#d7b879');
+  gradient.addColorStop(.48, '#b98b4e');
+  gradient.addColorStop(1, '#ead6a5');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 768, 420);
+  ctx.strokeStyle = 'rgba(42,75,48,.68)';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(22, 22, 724, 376);
+  ctx.strokeStyle = 'rgba(42,75,48,.28)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(42, 42, 684, 336);
+  ctx.fillStyle = 'rgba(24,70,47,.12)';
+  ctx.beginPath();
+  ctx.ellipse(384, 210, 135, 145, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(30,76,51,.38)';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.ellipse(384, 210, 118, 128, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = '#194b35';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = 'bold 112px Georgia, serif';
+  ctx.fillText('K', 384, 195);
+  ctx.font = 'bold 34px Arial, sans-serif';
+  ctx.fillText('KOLO • SAVINGS TOKEN', 384, 315);
+  ctx.textAlign = 'left';
+  ctx.font = 'bold 25px Arial, sans-serif';
+  ctx.fillText('A LITTLE BY LITTLE', 65, 88);
+  ctx.textAlign = 'right';
+  ctx.fillText('DEMO NOTE', 703, 88);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  return texture;
+}
+
 export default function KoloBox({ state = 'idle', compact = false }) {
   const mountRef = useRef(null);
   const sceneApi = useRef(null);
@@ -201,22 +245,20 @@ export default function KoloBox({ state = 'idle', compact = false }) {
       group.add(stud);
     });
 
-    const coin = new THREE.Group();
-    const coinBody = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.19, 0.19, 0.045, 48),
-      new THREE.MeshStandardMaterial({ color: 0xd9aa58, metalness: 0.86, roughness: 0.24 })
-    );
-    coinBody.rotation.x = Math.PI / 2;
-    coin.add(coinBody);
-    const coinRing = new THREE.Mesh(
-      new THREE.TorusGeometry(0.135, 0.012, 8, 40),
-      new THREE.MeshStandardMaterial({ color: 0xffdf9b, metalness: 0.8, roughness: 0.22 })
-    );
-    coinRing.position.z = 0.027;
-    coin.add(coinRing);
-    coin.position.set(0.04, 1.65, 0.12);
-    coin.visible = false;
-    group.add(coin);
+    // A fictional paper savings note replaces the generic coin animation.
+    const note = new THREE.Group();
+    const noteTexture = makeBanknoteTexture();
+    const noteMaterial = new THREE.MeshStandardMaterial({ map: noteTexture, roughness: 0.82, metalness: 0.0, side: THREE.DoubleSide });
+    const noteBody = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.37, 0.012), new THREE.MeshStandardMaterial({ color: 0xd5b879, roughness: 0.88 }));
+    const noteFront = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 0.37), noteMaterial);
+    noteFront.position.z = 0.007;
+    const noteBack = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 0.37), noteMaterial);
+    noteBack.position.z = -0.007;
+    noteBack.rotation.y = Math.PI;
+    note.add(noteBody, noteFront, noteBack);
+    note.position.set(0.04, 1.65, 0.12);
+    note.visible = false;
+    group.add(note);
 
     const floor = new THREE.Mesh(
       new THREE.CircleGeometry(1.55, 64),
@@ -255,9 +297,10 @@ export default function KoloBox({ state = 'idle', compact = false }) {
 
       if (action === 'deposit') {
         const p = Math.min((elapsed - actionStart) / 0.95, 1);
-        coin.visible = p < 1;
-        coin.position.y = 1.7 - p * 0.83;
-        coin.rotation.z = p * Math.PI * 2;
+        note.visible = p < 1;
+        note.position.y = 1.7 - p * 0.83;
+        note.rotation.z = Math.sin(p * Math.PI * 7) * 0.22;
+        note.rotation.y = Math.sin(p * Math.PI * 5) * 0.3;
         const bounce = Math.sin(p * Math.PI) * 0.2;
         group.position.y += bounce;
         group.rotation.z = Math.sin(p * Math.PI * 5) * 0.055 * (1 - p);
@@ -279,7 +322,7 @@ export default function KoloBox({ state = 'idle', compact = false }) {
       } else {
         group.position.x = 0;
         group.rotation.z = 0;
-        coin.visible = false;
+        note.visible = false;
       }
       renderer.render(scene, camera);
     };
@@ -292,8 +335,9 @@ export default function KoloBox({ state = 'idle', compact = false }) {
         if (next === 'deposit') {
           lid.position.set(0, 0.93, 0);
           lid.rotation.set(0, 0, 0);
-          coin.visible = true;
-          coin.position.set(0.04, 1.7, 0.12);
+          note.visible = true;
+          note.position.set(0.04, 1.7, 0.12);
+          note.rotation.set(0, 0, 0);
         }
       }
     };
@@ -303,6 +347,7 @@ export default function KoloBox({ state = 'idle', compact = false }) {
       cancelAnimationFrame(frame);
       observer.disconnect();
       faceTexture.dispose();
+      noteTexture.dispose();
       bodyGeometry.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === host) host.removeChild(renderer.domElement);
