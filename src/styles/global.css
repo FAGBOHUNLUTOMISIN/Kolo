@@ -637,3 +637,48 @@ button:focus-visible,input:focus-visible{outline:2px solid #b5e66b;outline-offse
   border-color:rgba(76,190,129,.38);
 }
 .theme-light .hero-art .art-label,.theme-light .hero-art .art-caption{color:#e0f4e8}
+
+
+/* Premium Kolo virtual-account card */
+.account-card{
+  position:relative;isolation:isolate;overflow:hidden;
+  min-height:218px;padding:19px 20px 15px;margin:17px 0 11px;
+  border:1px solid rgba(133,190,143,.42);border-radius:18px;
+  color:#f0f4e9;
+  background:
+    radial-gradient(ellipse at 88% 12%,rgba(76,194,129,.25),transparent 42%),
+    radial-gradient(ellipse at 12% 110%,rgba(201,164,95,.18),transparent 48%),
+    linear-gradient(135deg,#183b2b 0%,#0d241a 58%,#081810 100%);
+  box-shadow:0 18px 38px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.1);
+}
+.account-card:before{
+  content:"";position:absolute;inset:0;z-index:-1;opacity:.18;pointer-events:none;
+  background-image:url('/images/kolo-cultural-pattern.svg');background-size:cover;background-position:center;
+  mix-blend-mode:screen;
+}
+.account-card-top,.account-meta{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.account-brand{display:flex;align-items:center;gap:7px;font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:700;letter-spacing:-.8px;color:#f2f4e9}
+.account-brand-mark{width:25px;height:25px;display:grid;place-items:center;border-radius:8px;background:linear-gradient(145deg,#5ce0a5,#168b62);color:#092116;font-family:Georgia,serif}
+.account-brand-dot{color:#62dca6}
+.mock-stamp{font-size:7px;letter-spacing:1.25px;color:#c7e8c9;font-weight:800;border:1px solid #8cba9360;padding:6px 8px;border-radius:20px}
+.account-card-mid{display:flex;justify-content:space-between;align-items:center;margin:19px 0 12px}
+.account-chip{width:35px;height:26px;border:1px solid #d8c18a;border-radius:6px;background:linear-gradient(135deg,#e4d3a3,#9f8959);display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:4px;overflow:hidden}
+.account-chip i{border:1px solid #796c4a;border-radius:3px}
+.account-contactless{color:#d6d8bb;transform:rotate(90deg);opacity:.82}
+.account-number-label,.account-meta small{display:block;color:#a7c3ad;font-size:7px;letter-spacing:1.4px;font-weight:700}
+.account-number{display:block;margin:5px 0 13px;color:#f5f0db;font-family:'Space Grotesk',sans-serif;font-size:clamp(21px,5vw,27px);letter-spacing:2.2px;font-weight:600;font-variant-numeric:tabular-nums;text-shadow:0 2px 8px #0005}
+.account-meta{align-items:flex-end}
+.account-meta span{display:flex;flex-direction:column;gap:4px;min-width:0}
+.account-meta b{color:#edf2e8;font-size:9px;letter-spacing:.25px}
+.account-provider{text-align:right}
+.account-copy{position:relative;z-index:2;margin-top:13px;padding:7px 10px;display:inline-flex;align-items:center;gap:7px;border:1px solid #a2c9a55c;border-radius:8px;background:#ffffff0c;color:#d9eddd;font-size:9px;font-weight:700}
+.account-copy:hover{background:#ffffff18}
+.account-card-glow{position:absolute;width:170px;height:170px;right:-65px;bottom:-115px;border:1px solid #8dd6a333;border-radius:50%;box-shadow:0 0 0 22px #8dd6a310,0 0 0 44px #8dd6a308;pointer-events:none}
+.theme-light .account-card{background:radial-gradient(ellipse at 88% 12%,rgba(76,194,129,.25),transparent 42%),linear-gradient(135deg,#183b2b,#081810);border-color:#4b8662}
+.theme-light .account-number{color:#f5f0db}
+.theme-light .account-meta b{color:#edf2e8}
+.theme-light .account-card-top{color:#f2f4e9}
+@media(max-width:420px){
+  .account-card{padding:16px;min-height:210px}
+  .account-number{font-size:22px;letter-spacing:1.5px}
+}
