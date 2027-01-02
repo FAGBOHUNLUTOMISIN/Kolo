@@ -987,3 +987,27 @@ button:focus-visible,input:focus-visible{outline:2px solid #b5e66b;outline-offse
   background:#dcecdf !important;
   color:#26734b !important;
 }
+
+
+/* Keep very large savings balances inside the hero card. */
+.app-shell .total-amount{
+  display:block;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  font-size:clamp(18px, 7vw, 44px);
+  line-height:1.12;
+  letter-spacing:-.04em;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+.demo-transfer-explainer{
+  margin:10px 0 12px;
+  color:#806e5d;
+  font-size:11px;
+  line-height:1.55;
+}
+.theme-dark .demo-transfer-explainer,
+.app-shell:not(.theme-light) .demo-transfer-explainer{color:#a9b9ad}
+.theme-light .demo-transfer-explainer{color:#627568}
