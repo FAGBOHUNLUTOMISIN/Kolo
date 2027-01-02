@@ -872,3 +872,17 @@ button:focus-visible,input:focus-visible{outline:2px solid #b5e66b;outline-offse
  .deposit-action-button.is-processing,.processing-dots i,.deposit-success .deposit-success-icon,.deposit-success .deposit-success-icon svg{animation:none}
  .deposit-success .deposit-success-icon svg{stroke-dashoffset:0}
 }
+
+
+/* Light-mode contrast: keep the 3D Kolo's identifying wording bright against its dark stage. */
+.theme-light .hero-art .kolo-three-caption,
+.theme-light .hero-art .kolo-three-fallback,
+.theme-light .hero-art .art-label,
+.theme-light .hero-art .art-caption {
+  color:#f4fff6 !important;
+  text-shadow:0 1px 8px rgba(0,0,0,.72);
+}
+.theme-light .hero-art .kolo-three-caption {
+  font-weight:800;
+  letter-spacing:2.3px;
+}
