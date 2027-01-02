@@ -324,7 +324,7 @@ export default function KoloBox({ state = 'idle', compact = false }) {
         group.position.x = Math.sin(p * Math.PI * 10) * 0.045 * (1 - p);
         // The lid lifts and tilts open after the short shake.
         const opening = Math.max(0, Math.min((p - 0.2) / 0.8, 1));
-        lid.position.y = 0.93 + opening * 0.58;
+        lid.position.y = 0.82 + opening * 0.58;
         lid.rotation.z = -opening * 0.42;
         lid.rotation.x = opening * 0.18;
         if (p >= 1) {
@@ -346,7 +346,7 @@ export default function KoloBox({ state = 'idle', compact = false }) {
         action = next;
         actionStart = clock.getElapsedTime();
         if (next === 'deposit') {
-          lid.position.set(0, 0.93, 0);
+          lid.position.set(0, 0.82, 0);
           lid.rotation.set(0, 0, 0);
           note.visible = true;
           note.position.set(0.04, 1.7, 0.12);
