@@ -14,6 +14,11 @@ function read() {
 }
 function write(data) { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
 
+export function resetDemoData() {
+  localStorage.removeItem(STORAGE_KEY);
+  return seed();
+}
+
 export async function fetchKolos() {
   return read();
 }
