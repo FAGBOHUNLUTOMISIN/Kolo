@@ -197,7 +197,7 @@ export default function App() {
 
   return <main className={`app-shell theme-${theme}`}>
     <header className="topbar">
-      <a className="brand" href="#" onClick={e => e.preventDefault()}><span className="brand-mark">K</span><span>kolo<span className="brand-dot">.</span></span></a>
+      <a className="brand" href="#" onClick={e => e.preventDefault()}><span className="brand-mark">K</span><span>kolo</span></a>
       <div className="top-actions">
         <button className="theme-toggle" onClick={() => setTheme(value => value === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>{theme === 'dark' ? '☼' : '◐'}</button><button className="language-pill" onClick={() => setShowLanguage(true)}>{languages.find(l => l.id === language)?.native || 'English'} <ChevronRight size={14}/></button>
         <button type="button" className="avatar" onClick={openProfile} aria-label="Open profile">{profilePhoto ? <img src={profilePhoto} alt="" /> : (profileName.trim()[0] || 'K').toUpperCase()}</button>
@@ -254,7 +254,7 @@ export default function App() {
     <section className="hero-grid">
       <div className="hero-copy">
         <p className="eyebrow">YOUR SAVING SPACE</p>
-        <h2>{t.yourKolos}<span className="accent-period">.</span></h2>
+        <h2>{t.yourKolos}</h2>
         <p className="muted">{current ? `Saved in ${current.name}` : "Create a Kolo to begin saving"}</p>
         <div className="total-amount">{money(current?.saved ?? 0)}</div>
         <div className="hero-actions">
@@ -296,7 +296,7 @@ export default function App() {
 
 
     {showWelcome && <div className="welcome-screen" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
-      <div className="welcome-screen-top"><a className="welcome-brand" href="#" onClick={e => e.preventDefault()}><span className="brand-mark">K</span><span>kolo<span className="brand-dot">.</span></span></a><span className="welcome-edition">A NIGERIAN SAVINGS EXPERIENCE</span></div>
+      <div className="welcome-screen-top"><a className="welcome-brand" href="#" onClick={e => e.preventDefault()}><span className="brand-mark">K</span><span>kolo</span></a><span className="welcome-edition">A NIGERIAN SAVINGS EXPERIENCE</span></div>
       <div className="welcome-screen-main">
         <div className="welcome-copy">
           <p className="welcome-kicker"><span/> MADE OF HOME. BUILT FOR TOMORROW.</p>
@@ -318,7 +318,7 @@ export default function App() {
     {modal === 'create' && <Modal title={t.newTitle} onClose={() => setModal('')}><p className="muted modal-sub">{t.newSub}</p><form onSubmit={saveKolo} className="form-stack"><label>{t.name}<input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. My first rent" required/></label><label>Choose a purpose<div className="choice-grid">{suggestions.map(s => <button type="button" className={category === s ? 'selected' : ''} onClick={() => {setCategory(s);if(!name) setName(s);}} key={s}>{s}</button>)}</div></label><label>{t.goal}<div className="money-input"><span>₦</span><input type="number" min="1" value={target} onChange={e => setTarget(e.target.value)} required/></div></label><button className="primary-button full-button" type="submit">{t.createNow}<ArrowUpRight size={17}/></button></form></Modal>}
 
     {modal === 'drop' && current && <Modal title={t.dropTitle} onClose={() => setModal('')}><p className="muted modal-sub">Destination: <strong>{current.name}</strong></p><div className="account-card" aria-label="Illustrative Kolo virtual account card">
-      <div className="account-card-top"><span className="account-brand"><span className="account-brand-mark">K</span> kolo<span className="account-brand-dot">.</span></span><span className="mock-stamp">DEMO ACCOUNT</span></div>
+      <div className="account-card-top"><span className="account-brand"><span className="account-brand-mark">K</span> kolo</span><span className="mock-stamp">DEMO ACCOUNT</span></div>
       <div className="account-card-mid"><span className="account-chip" aria-hidden="true"><i/><i/><i/><i/></span><Wifi size={22} className="account-contactless" aria-label="Contactless-style symbol"/></div>
       <span className="account-number-label">VIRTUAL ACCOUNT NUMBER</span>
       <strong className="account-number">0123 456 789</strong>
@@ -338,6 +338,6 @@ export default function App() {
       {[['home',Home,t.home],['circles',Users,t.circles],['gifts',Gift,t.gifts],['profile',UserRound,t.profile]].map(([id,Icon,label]) => <button key={id} className={tab === id ? 'active' : ''} onClick={() => {if(id === 'profile') openProfile(); else {setTab(id); if(id !== 'home') notify(id === 'circles' ? t.circlesSub : t.giftsSub);}}}><Icon size={19}/><span>{label}</span></button>)}
     </nav>
 
-    <footer className="footer"><span>kolo<span className="brand-dot">.</span></span><span>Made with care, rooted in culture.</span><span>Prototype 0.1</span></footer>
+    <footer className="footer"><span>kolo</span><span>Made with care, rooted in culture.</span><span>Prototype 0.1</span></footer>
   </main>;
 }
