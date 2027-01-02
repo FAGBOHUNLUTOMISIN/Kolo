@@ -8,7 +8,7 @@ export const languages = [
 
 const en = {
   hello: 'Good afternoon', tagline: 'Small drops. Big dreams.',
-  yourKolos: 'Your Kolos', create: 'Create a Kolo', totalSaved: 'Saved across your Kolos',
+  yourKolos: 'Your Kolo', create: 'Create a Kolo', totalSaved: 'Saved across your Kolos',
   saved: 'saved', target: 'target', drop: 'Drop money', break: 'Break Kolo',
   activity: 'Recent activity', noActivity: 'Your saving story starts with the first drop.',
   home: 'Home', circles: 'Ajo circles', gifts: 'Spray', profile: 'Profile',
@@ -32,7 +32,7 @@ const en = {
 };
 const pcm = {
   hello: 'How far', tagline: 'Small small drops. Big dreams.',
-  yourKolos: 'Your Kolos', create: 'Create Kolo', totalSaved: 'Wetin you don save',
+  yourKolos: 'Your Kolo', create: 'Create Kolo', totalSaved: 'Wetin you don save',
   saved: 'don save', target: 'target', drop: 'Drop money', break: 'Break Kolo',
   activity: 'Recent activity', noActivity: 'Your saving story go start with your first drop.',
   home: 'Home', circles: 'Ajo circles', gifts: 'Spray', profile: 'Profile',
