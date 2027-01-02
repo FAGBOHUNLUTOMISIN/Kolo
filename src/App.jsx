@@ -25,10 +25,12 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [breakResult, setBreakResult] = useState(null);
   const [pendingVoiceAmount, setPendingVoiceAmount] = useState(null);
-  const [theme, setTheme] = useState('dark');
+  const [theme, setTheme] = useState(() => localStorage.getItem('kolo.profile.theme') || 'dark');
   const [accountCopied, setAccountCopied] = useState(false);
   const [profileName, setProfileName] = useState(() => localStorage.getItem('kolo.profile.name') || '');
   const [profileDraft, setProfileDraft] = useState(() => localStorage.getItem('kolo.profile.name') || '');
+  const [profileMode, setProfileMode] = useState(() => localStorage.getItem('kolo.profile.name') ? 'view' : 'edit');
+  const [profilePhoto, setProfilePhoto] = useState(() => localStorage.getItem('kolo.profile.photo') || '');
   const t = translations[language || 'en'];
   const activeKolos = kolos.filter(k => k.status === 'active');
   const current = selected ? (kolos.find(k => k.id === selected.id) || activeKolos[0]) : activeKolos[0];
@@ -36,7 +38,7 @@ export default function App() {
   const notify = message => { setToast(message); window.setTimeout(() => setToast(''), 3200); };
 
   const startCreate = () => { setName(''); setCategory('Rent'); setTarget('100000'); setModal('create'); };
-  const openProfile = () => { setProfileDraft(profileName); setModal('profile'); };
+  const openProfile = () => { setProfileDraft(profileName); setProfileMode(profileName ? 'view' : 'edit'); setTab('profile'); setModal(''); };
   const copyDemoAccount = async () => {
     try {
       await navigator.clipboard.writeText('0123456789');
@@ -197,33 +199,48 @@ export default function App() {
       <a className="brand" href="#" onClick={e => e.preventDefault()}><span className="brand-mark">K</span><span>kolo<span className="brand-dot">.</span></span></a>
       <div className="top-actions">
         <button className="theme-toggle" onClick={() => setTheme(value => value === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>{theme === 'dark' ? '☼' : '◐'}</button><button className="language-pill" onClick={() => setShowLanguage(true)}>{languages.find(l => l.id === language)?.native || 'English'} <ChevronRight size={14}/></button>
-        <button type="button" className="avatar" onClick={() => { setProfileDraft(profileName); setTab('profile'); setModal(''); }} aria-label="Open profile">{(profileName.trim()[0] || 'K').toUpperCase()}</button>
+        <button type="button" className="avatar" onClick={openProfile} aria-label="Open profile">{(profileName.trim()[0] || 'K').toUpperCase()}</button>
       </div>
     </header>
 
     {tab === 'profile' && <section className="profile-screen">
       <div className="profile-screen-heading">
         <p className="eyebrow">YOUR KOLO SPACE</p>
-        <h1>Your profile<span className="accent-period">.</span></h1>
-        <p className="muted">Make your Kolo experience feel like home.</p>
+        <h1>{profileMode === 'edit' ? 'Create your profile' : 'My profile'}<span className="accent-period">.</span></h1>
+        <p className="muted">{profileMode === 'edit' ? 'A few details to make Kolo feel like yours.' : 'Your details and personal Kolo preferences.'}</p>
       </div>
       <div className="profile-panel">
-        <div className="profile-identity">
-          <div className="profile-avatar-large">{(profileName.trim()[0] || 'K').toUpperCase()}</div>
-          <div><h2>{profileName.trim() || 'Your Kolo profile'}</h2><p>Local demo profile · This device only</p></div>
-        </div>
-        <form className="form-stack profile-form" onSubmit={e => { e.preventDefault(); const value = profileDraft.trim(); localStorage.setItem('kolo.profile.name', value); setProfileName(value); notify('Profile name saved on this device.'); }}>
-          <label>Display name<input value={profileDraft} onChange={e => setProfileDraft(e.target.value)} placeholder="What should Kolo call you?" maxLength={40}/></label>
-          <label>Preferred language
-            <div className="choice-grid">{languages.map(l => <button type="button" className={language === l.id ? 'selected' : ''} key={l.id} onClick={() => chooseLanguage(l.id)}>{l.native}<small>{l.label}</small></button>)}</div>
-          </label>
-          <button className="primary-button full-button" type="submit">Save profile <Check size={16}/></button>
-        </form>
-        <div className="profile-note"><Sparkles size={16}/><p>This is a demo profile stored in this browser. It is not a secure account and does not sync across devices. Secure sign-in and cloud profiles belong to a later backend phase.</p></div>
-        <div className="profile-data-panel">
-          <div><h3>Demo savings data</h3><p>Old savings can remain in this browser from earlier testing. Resetting clears this browser's Kolo demo goals and activity only.</p></div>
-          <button type="button" className="profile-reset-button" onClick={() => { if (window.confirm('Clear all Kolo demo goals and activity saved in this browser? This cannot be undone.')) { resetDemoData(); setSelected(null); setBreakResult(null); notify('Demo savings have been cleared on this browser.'); } }}>Reset demo savings</button>
-        </div>
+        {profileMode === 'edit' ? <>
+          <form className="form-stack profile-form" onSubmit={e => {
+            e.preventDefault();
+            const value = profileDraft.trim();
+            if (!value) { notify('Please enter your name first.'); return; }
+            localStorage.setItem('kolo.profile.name', value);
+            if (profilePhoto) localStorage.setItem('kolo.profile.photo', profilePhoto);
+            else localStorage.removeItem('kolo.profile.photo');
+            localStorage.setItem('kolo.profile.theme', theme);
+            setProfileName(value);
+            setProfileMode('view');
+            setTab('profile');
+            notify('Your Kolo profile is ready.');
+          }}>
+            <div className="profile-setup-intro"><div className="profile-avatar-large">{profilePhoto ? <img src={profilePhoto} alt="Profile preview"/> : (profileDraft.trim()[0] || 'K').toUpperCase()}</div><div><h2>Let’s set up your profile</h2><p>Your name, look and language.</p></div></div>
+            <label>Display name<input value={profileDraft} onChange={e => setProfileDraft(e.target.value)} placeholder="What should Kolo call you?" maxLength={40} required/></label>
+            <label>Profile picture <span className="profile-optional">OPTIONAL</span><input className="profile-file-input" type="file" accept="image/png,image/jpeg,image/webp" onChange={e => { const file=e.target.files?.[0]; if(!file)return; if(file.size>1500000){notify('Please choose an image smaller than 1.5 MB.');e.target.value='';return;} const reader=new FileReader();reader.onload=()=>setProfilePhoto(String(reader.result||''));reader.readAsDataURL(file); }}/></label>
+            <label>Preferred language<div className="choice-grid">{languages.map(l => <button type="button" className={language === l.id ? 'selected' : ''} key={l.id} onClick={() => chooseLanguage(l.id)}>{l.native}<small>{l.label}</small></button>)}</div></label>
+            <label>App appearance<div className="choice-grid profile-theme-options"><button type="button" className={theme === 'dark' ? 'selected' : ''} onClick={() => setTheme('dark')}>Dark <small>Cinematic emerald</small></button><button type="button" className={theme === 'light' ? 'selected' : ''} onClick={() => setTheme('light')}>Light <small>Soft and bright</small></button></div></label>
+            <button className="primary-button full-button" type="submit">Save profile <Check size={16}/></button>
+          </form>
+        </> : <>
+          <div className="profile-view-top"><div className="profile-avatar-large">{profilePhoto ? <img src={profilePhoto} alt="Your profile"/> : (profileName.trim()[0] || 'K').toUpperCase()}</div><div><h2>{profileName || 'Your Kolo profile'}</h2><p>YOUR PERSONAL KOLO SPACE</p></div><button type="button" className="profile-edit-button" onClick={() => {setProfileDraft(profileName);setProfileMode('edit');}}>Edit</button></div>
+          <div className="profile-details-list">
+            <div><span>Preferred language</span><strong>{languages.find(l => l.id === language)?.native || 'English'} · {languages.find(l => l.id === language)?.label || 'English'}</strong></div>
+            <div><span>Appearance</span><strong>{theme === 'dark' ? 'Dark · Cinematic emerald' : 'Light · Soft and bright'}</strong></div>
+            <div><span>Profile picture</span><strong>{profilePhoto ? 'Added' : 'Not added'}</strong></div>
+          </div>
+          <div className="profile-note"><Sparkles size={16}/><p>This is a local demo profile saved on this device. It is not yet a secure account and does not sync across devices.</p></div>
+          <div className="profile-data-panel"><div><h3>Demo savings data</h3><p>Resetting clears this browser’s Kolo demo goals and activity only.</p></div><button type="button" className="profile-reset-button" onClick={() => {if(window.confirm('Clear all Kolo demo goals and activity saved in this browser? This cannot be undone.')){resetDemoData();setSelected(null);setBreakResult(null);notify('Demo savings have been cleared on this browser.');}}}>Reset demo savings</button></div>
+        </>}
       </div>
     </section>}
 
@@ -301,7 +318,7 @@ export default function App() {
     </>}
 
     <nav className="bottom-nav" aria-label="Main navigation">
-      {[['home',Home,t.home],['circles',Users,t.circles],['gifts',Gift,t.gifts],['profile',UserRound,t.profile]].map(([id,Icon,label]) => <button key={id} className={tab === id ? 'active' : ''} onClick={() => {setTab(id); if(id === 'profile') { setProfileDraft(profileName); setModal(''); } else if(id !== 'home') notify(id === 'circles' ? t.circlesSub : t.giftsSub);}}><Icon size={19}/><span>{label}</span></button>)}
+      {[['home',Home,t.home],['circles',Users,t.circles],['gifts',Gift,t.gifts],['profile',UserRound,t.profile]].map(([id,Icon,label]) => <button key={id} className={tab === id ? 'active' : ''} onClick={() => {if(id === 'profile') openProfile(); else {setTab(id); if(id !== 'home') notify(id === 'circles' ? t.circlesSub : t.giftsSub);}}}><Icon size={19}/><span>{label}</span></button>)}
     </nav>
 
     <footer className="footer"><span>kolo<span className="brand-dot">.</span></span><span>Made with care, rooted in culture.</span><span>Prototype 0.1</span></footer>
