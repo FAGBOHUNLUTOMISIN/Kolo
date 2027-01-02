@@ -748,3 +748,82 @@ button:focus-visible,input:focus-visible{outline:2px solid #b5e66b;outline-offse
 .profile-home-button{display:inline-flex;align-items:center;gap:7px;margin-top:13px;padding:8px 12px;border:1px solid rgba(115,180,137,.32);border-radius:9px;background:rgba(18,43,30,.7);color:#78ddb0;font-size:11px;font-weight:700;cursor:pointer}
 .profile-home-button:hover{background:rgba(40,91,60,.65)}
 .theme-light .profile-home-button{background:#e5f1e5;border-color:#c4d8c5;color:#26734b}
+
+
+/* First-impression welcome screen — preserves the existing dashboard underneath. */
+.welcome-screen{
+  position:fixed;inset:0;z-index:1000;overflow-y:auto;display:flex;flex-direction:column;
+  padding:26px clamp(20px,5.2vw,82px) 20px;
+  color:#eff6ed;
+  background:
+    radial-gradient(ellipse at 73% 47%,rgba(32,122,76,.28),transparent 34%),
+    radial-gradient(ellipse at 8% 95%,rgba(175,133,69,.10),transparent 30%),
+    linear-gradient(135deg,#07110d 0%,#0b1b13 48%,#06100b 100%);
+}
+.welcome-screen:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;background-image:url('/images/kolo-cultural-pattern.svg');background-size:420px auto;mask-image:linear-gradient(90deg,#000,transparent 95%)}
+.welcome-screen-top,.welcome-screen-foot{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.welcome-brand{display:inline-flex;align-items:center;gap:10px;color:#f1f5eb;text-decoration:none;font-size:25px;font-weight:750;letter-spacing:-1.4px}
+.welcome-brand .brand-mark{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(207,177,116,.55);border-radius:11px;color:#e6c78f;font-family:Georgia,serif}
+.welcome-brand .brand-dot{color:#c9a76a}
+.welcome-edition,.welcome-screen-foot{color:#82998a;font-size:9px;letter-spacing:1.8px;font-weight:700}
+.welcome-screen-main{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,.92fr) minmax(320px,1.08fr);align-items:center;gap:clamp(20px,5vw,90px);width:100%;max-width:1320px;margin:auto}
+.welcome-copy{max-width:570px;padding:35px 0}
+.welcome-kicker{display:flex;align-items:center;gap:9px;color:#b9c79e;font-size:10px;font-weight:700;letter-spacing:1.8px}
+.welcome-kicker span{width:7px;height:7px;border-radius:50%;background:#d3b47b;box-shadow:0 0 15px #d3b47b}
+.welcome-copy h1{margin:22px 0 16px;color:#f3f3e9;font-family:'Playfair Display',Georgia,serif;font-size:clamp(43px,5.4vw,76px);font-weight:500;line-height:1.06;letter-spacing:-2.5px}
+.welcome-copy h1 em{color:#b8d5a6;font-weight:500}
+.welcome-description{max-width:430px;color:#a6b7aa;font-size:14px;line-height:1.85}
+.welcome-language-block{margin-top:30px}
+.welcome-language-label{display:block;margin-bottom:11px;color:#8fa697;font-size:9px;font-weight:800;letter-spacing:1.6px}
+.welcome-language-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.welcome-language-options button{position:relative;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:11px 8px;border:1px solid rgba(160,190,164,.2);border-radius:9px;background:rgba(255,255,255,.035);color:#e4eee3;text-align:left}
+.welcome-language-options button strong{font-size:12px}
+.welcome-language-options button small{color:#9bb09f;font-size:9px}
+.welcome-language-options button.chosen{border-color:#86bd8c;background:rgba(66,133,83,.2)}
+.welcome-language-options button svg{position:absolute;right:6px;top:6px;color:#a9d6a7}
+.welcome-enter-button{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;max-width:260px;margin-top:19px;padding:15px 20px;border:1px solid #d4bd8d;border-radius:9px;background:linear-gradient(120deg,#d9c18e,#b8955b);color:#14251a;font-size:13px;font-weight:800;box-shadow:0 12px 32px rgba(0,0,0,.22)}
+.welcome-enter-button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.welcome-signature{margin-top:15px;color:#a8b8a8;font-family:Georgia,serif;font-size:12px;font-style:italic}
+.welcome-signature span{color:#c9a76a;padding:0 5px}
+.welcome-art{position:relative;min-height:490px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.welcome-art-glow{position:absolute;width:76%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(58,139,86,.24),rgba(31,90,58,.09) 45%,transparent 72%);filter:blur(8px)}
+.welcome-art-frame{position:relative;width:100%;height:440px;max-width:610px}
+.welcome-art-frame .kolo-stage{height:100%;min-height:0;background:transparent;border:0;box-shadow:none}
+.welcome-art-index,.welcome-art-note{position:absolute;z-index:2;color:#91aa96;font-size:9px;letter-spacing:1.6px}
+.welcome-art-index{top:18px;left:12px}.welcome-art-note{right:8px;bottom:10px;text-align:right}
+.welcome-screen-foot{padding-top:15px;border-top:1px solid rgba(150,184,157,.15)}
+.welcome-foot-star{color:#d3b47b;margin-left:5px}
+.theme-light .welcome-screen{color:#eff6ed}
+.theme-light .welcome-screen .welcome-copy h1{color:#f3f3e9}
+.theme-light .welcome-screen .welcome-copy h1 em{color:#b8d5a6}
+.theme-light .welcome-screen .welcome-kicker{color:#c7d5b6}
+.theme-light .welcome-screen .welcome-language-label{color:#b4c6b8}
+.theme-light .welcome-screen .welcome-description,.theme-light .welcome-screen .welcome-signature{color:#b8c7ba}
+.theme-light .theme-light .welcome-screen-foot{color:#a4b6a8}
+.theme-light .eyebrow,.theme-light .welcome-row .eyebrow,.theme-light .hero-copy>.eyebrow,.theme-light .section-head .eyebrow,.theme-light .coming-card .eyebrow{color:#285f3d}
+.theme-light .art-label,.theme-light .art-caption,.theme-light .kolo-three-caption{color:#e3f2e6}
+@media(max-width:760px){
+ .welcome-screen{padding:17px 19px 15px}
+ .welcome-edition{max-width:125px;text-align:right;font-size:8px;line-height:1.5}
+ .welcome-screen-main{grid-template-columns:1fr;gap:0;margin:20px auto 12px}
+ .welcome-copy{padding:12px 0 0;max-width:none}
+ .welcome-kicker{font-size:8px;letter-spacing:1.2px}
+ .welcome-copy h1{font-size:clamp(39px,10vw,57px);margin:15px 0 10px}
+ .welcome-description{font-size:12px;line-height:1.6;margin:0}
+ .welcome-language-block{margin-top:20px}
+ .welcome-language-options{gap:5px}
+ .welcome-language-options button{padding:9px 5px;gap:4px}
+ .welcome-language-options button strong{font-size:10px}
+ .welcome-language-options button small{font-size:8px}
+ .welcome-language-options button svg{width:12px;height:12px;right:3px;top:3px}
+ .welcome-enter-button{max-width:none;margin-top:13px;padding:13px}
+ .welcome-signature{margin-top:10px;font-size:11px}
+ .welcome-art{min-height:0;height:250px;margin-top:0}
+ .welcome-art-frame{height:250px;max-width:390px}
+ .welcome-art-index{top:4px;font-size:7px}.welcome-art-note{bottom:0;font-size:7px}
+ .welcome-screen-foot{font-size:7px;letter-spacing:1px}
+}
+@media(max-width:390px){
+ .welcome-art{height:215px}.welcome-art-frame{height:215px}
+ .welcome-copy h1{font-size:38px}
+}
