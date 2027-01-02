@@ -886,3 +886,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #b5e66b;outline-offse
   font-weight:800;
   letter-spacing:2.3px;
 }
+
+
+/* Light-mode brand wordmark: keep the name beside the K mark bright. */
+.theme-light .topbar .brand{color:#f4fff6;text-shadow:0 1px 8px rgba(0,0,0,.42)}
