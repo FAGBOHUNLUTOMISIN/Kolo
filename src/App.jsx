@@ -325,7 +325,9 @@ export default function App() {
     <section className="lower-grid">
       <div className="activity-panel">
         <div className="section-head compact-head"><div><p className="eyebrow">YOUR JOURNEY</p><h2>{t.activity}</h2></div><span className="activity-count">{activity.length} updates</span></div>
-        {activity.length ? activity.map(a => <div className="activity-row" key={a.id}><span className="activity-icon">{a.type === 'deposit' ? <ArrowDownToLine size={16}/> : <Check size={16}/>}</span><div className="activity-detail"><strong>{a.type === 'deposit' ? 'Money dropped in' : 'Kolo closed'}</strong><span>{a.label} · {new Date(a.createdAt).toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}</span></div><b>{money(a.amount)}</b></div>) : <p className="muted">{t.noActivity}</p>}
+        <div className="activity-list">
+          {activity.length ? activity.map(a => <div className="activity-row" key={a.id}><span className="activity-icon">{a.type === 'deposit' ? <ArrowDownToLine size={16}/> : <Check size={16}/>}</span><div className="activity-detail"><strong>{a.type === 'deposit' ? 'Money dropped in' : 'Kolo closed'}</strong><span>{a.label} · {new Date(a.createdAt).toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}</span></div><b>{money(a.amount)}</b></div>) : <p className="muted">{t.noActivity}</p>}
+        </div>
       </div>
       <aside className="voice-panel"><div className="voice-orbit"><Mic size={24}/></div><p className="eyebrow">SPEAK YOUR WAY</p><h2>{t.voice}</h2><p>{t.voiceHint}</p><button className={`voice-button voice-${voiceState}`} onClick={startVoice} disabled={voiceState === 'listening'}><Mic size={16}/>{voiceState === 'listening' ? 'Listening…' : voiceState === 'heard' ? 'Speak again' : 'Start speaking'}</button><div className={`voice-feedback ${voiceState}`} aria-live="polite">{voiceState === 'listening' ? 'I’m listening. Say what you want to do.' : voiceText ? `I heard: “${voiceText}”` : 'Try: “Save for school fees”, “Add 5000 to Rent”, or “Show my savings.”'}</div></aside>
     </section>
