@@ -929,3 +929,25 @@ button:focus-visible,input:focus-visible{outline:2px solid #b5e66b;outline-offse
 .app-shell .activity-panel .activity-row{border-color:rgba(191,218,194,.18)}
 .app-shell .activity-panel .activity-icon{background:rgba(108,171,126,.18);color:#a5e3b6}
 
+
+
+/* Recent activity stays a compact dashboard card; only its rows scroll. */
+.activity-panel{min-width:0;display:flex;flex-direction:column;max-height:430px;overflow:hidden}
+.activity-panel>.compact-head{flex:0 0 auto;display:flex;align-items:flex-end;justify-content:space-between;margin:0 0 12px}
+.activity-list{min-height:0;max-height:330px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(129,171,139,.65) transparent;padding-right:5px}
+.activity-list::-webkit-scrollbar{width:5px}
+.activity-list::-webkit-scrollbar-track{background:transparent}
+.activity-list::-webkit-scrollbar-thumb{background:rgba(129,171,139,.55);border-radius:10px}
+.activity-list .activity-row:first-child{border-top:1px solid rgba(191,218,194,.18)}
+.theme-light .app-shell .activity-panel .compact-head h2,
+.theme-light .app-shell .activity-panel .activity-detail strong,
+.theme-light .app-shell .activity-panel .activity-row>b{color:#203629;text-shadow:none}
+.theme-light .app-shell .activity-panel .compact-head .eyebrow{color:#397a52;text-shadow:none}
+.theme-light .app-shell .activity-panel .activity-detail span,
+.theme-light .app-shell .activity-panel .activity-count{color:#617568}
+.theme-light .app-shell .activity-panel .activity-row{border-color:#d8e5d9}
+.theme-light .app-shell .activity-panel .activity-icon{background:#dceee0;color:#26734b}
+@media(max-width:760px){
+  .activity-panel{max-height:390px;padding:18px}
+  .activity-list{max-height:300px}
+}
