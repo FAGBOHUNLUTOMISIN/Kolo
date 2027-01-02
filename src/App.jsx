@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowDownToLine, ArrowUpRight, Plus, Mic, Home, Users, Gift, UserRound, ChevronRight, X, Sparkles, WalletCards, Check, Volume2, Copy, Wifi } from 'lucide-react';
 import { useKolo } from './context/KoloContext';
 import { languages, translations } from './translations/translations';
@@ -13,7 +13,7 @@ export default function App() {
   const [showWelcome, setShowWelcome] = useState(() => localStorage.getItem('kolo.welcome.seen') !== 'yes');
   const [showLanguage, setShowLanguage] = useState(!language);
   const [modal, setModal] = useState('');
-  const [selected, setSelected] = useState(null);
+  const [selected, setSelected] = useState(() => { const id = localStorage.getItem('kolo.selected.id'); return id ? { id } : null; });
   const [name, setName] = useState('');
   const [category, setCategory] = useState('Rent');
   const [target, setTarget] = useState('100000');
@@ -35,7 +35,23 @@ export default function App() {
   const [profilePhoto, setProfilePhoto] = useState(() => localStorage.getItem('kolo.profile.photo') || '');
   const t = translations[language || 'en'];
   const activeKolos = kolos.filter(k => k.status === 'active');
-  const current = selected ? (kolos.find(k => k.id === selected.id) || activeKolos[0]) : activeKolos[0];
+  const current = selected ? (kolos.find(k => k.id === selected.id && k.status === 'active') || activeKolos[0]) : activeKolos[0];
+  useEffect(() => {
+    if (selected?.id && kolos.some(k => k.id === selected.id && k.status === 'active')) {
+      localStorage.setItem('kolo.selected.id', selected.id);
+    } else if (selected?.id) {
+      const fallback = activeKolos[0];
+      if (fallback) setSelected(fallback);
+      else {
+        localStorage.removeItem('kolo.selected.id');
+        setSelected(null);
+      }
+    } else if (current?.id) {
+      localStorage.setItem('kolo.selected.id', current.id);
+    } else {
+      localStorage.removeItem('kolo.selected.id');
+    }
+  }, [selected?.id, kolos, current?.id]);
   const pct = k => Math.min(100, Math.round(k.saved / Math.max(k.target, 1) * 100));
   const notify = message => { setToast(message); window.setTimeout(() => setToast(''), 3200); };
 
